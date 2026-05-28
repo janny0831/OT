@@ -171,6 +171,11 @@
             <button onclick="exportToExcel()" class="bg-green-600 hover:bg-green-700 text-white px-5 py-2.5 rounded-lg shadow transition flex items-center gap-2 text-sm font-bold active:scale-95">
                 匯出主表 Excel (All Rows)
             </button>
+            <button onclick="document.getElementById('import-excel-file').click()" class="bg-purple-600 hover:bg-purple-700 text-white px-5 py-2.5 rounded-lg shadow transition flex items-center gap-2 text-sm font-bold active:scale-95">
+                匯入主表 Excel (Import Excel)
+            </button>
+            <input type="file" id="import-excel-file" class="hidden" accept=".xlsx, .xls" onchange="importExcel(this)">
+            
             <button onclick="exportFilteredToExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 rounded-lg shadow transition flex items-center gap-2 text-sm font-bold active:scale-95">
                 匯出篩選結果 Excel (Filtered)
             </button>
@@ -226,7 +231,7 @@
                             <th class="w-20 font-bold sticky top-0 bg-gray-100 z-10 border-b border-black">工號<br><span class="text-[9px] text-gray-500 font-normal">รหัสพนักงาน</span></th>
                             <th class="w-24 font-bold sticky top-0 bg-gray-100 z-10 border-b border-black">姓名<br><span class="text-[9px] text-gray-500 font-normal">ชื่อ</span></th>
                             <th class="w-28 font-bold sticky top-0 bg-gray-100 z-10 border-b border-black">月/日<br><span class="text-[9px] text-gray-500 font-normal">เดือน/วัน</span></th>
-                            <th class="w-48 font-bold sticky top-0 bg-gray-100 z-10 border-b border-black" colspan="2">開始/結束時間 (24H)<br><span class="text-[9px] text-gray-500 font-normal">เวลาเริ่มต้น - Сิ้นสุด</span></th>
+                            <th class="w-48 font-bold sticky top-0 bg-gray-100 z-10 border-b border-black" colspan="2">開始/結束時間 (24H)<br><span class="text-[9px] text-gray-500 font-normal">เวลาเริ่มต้น - สิ้นสุด</span></th>
                             <th class="w-16 font-bold sticky top-0 bg-gray-100 z-10 border-b border-black">時數<br><span class="text-[9px] text-gray-500 font-normal">ชม.</span></th>
                             <th class="w-40 font-bold sticky top-0 bg-gray-100 z-10 border-b border-black">工作內容<br><span class="text-[9px] text-gray-500 font-normal">ทำงานอะไร</span></th>
                             <th class="font-bold sticky top-0 bg-gray-100 z-10 border-b border-black">備註 (支援泰文自動翻譯)<br><span class="text-[9px] text-gray-500 font-normal">หมายเหตุ (แปลอัตโนมัติ)</span></th>
@@ -262,8 +267,8 @@
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
         import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-analytics.js";
         import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
-
-        // 您的 Firebase 設定檔資料
+        
+        // Firebase 設定檔資料
         const firebaseConfig = {
             apiKey: "AIzaSyBhhPn0op2elZp9ijOnDraf6Es3_o8MmAg",
             authDomain: "test-bd103.firebaseapp.com",
@@ -273,13 +278,12 @@
             appId: "1:498575467399:web:9387cc403e2d585dbf6922",
             measurementId: "G-BV4E6MEFC3"
         };
-
+        
         // 初始化 Firebase
         const app = initializeApp(firebaseConfig);
         const analytics = getAnalytics(app);
-        const db = getFirestore(app); // 初始化 Firestore 資料庫
+        const db = getFirestore(app);
 
-        // 以下完整保留原有代碼的所有全域變數與宣告
         let currentSessionId = Date.now();
         let confirmCallback = null;
         const empMap = { "13031": "阿凱Krai", "13056": "娜萌Mon" };
@@ -351,21 +355,25 @@
                 const empSelect = row.querySelector('.emp-id');
                 const empId = empSelect.value;
                 const dateInput = row.querySelector('.ot-day');
-                const rawDateStr = dateInput.value;
+                const rawDateStr = dateInput.value; // YYYY-MM-DD
                 const hoursVal = parseFloat(row.querySelector('.total-hours').value || 0);
                 let show = true;
 
+                // 1. 篩選員工
                 if (empFilter !== 'ALL' && empId !== empFilter) {
                     show = false;
                 }
 
+                // 2. 篩選日期區間
                 if (rawDateStr) {
                     if (startDate && rawDateStr < startDate) show = false;
                     if (endDate && rawDateStr > endDate) show = false;
                 } else if (startDate || endDate) {
+                    // 若有篩選日期但欄位沒填日期，預設不顯示
                     show = false;
                 }
 
+                // 套用顯示或隱藏
                 if (show) {
                     row.style.display = '';
                     if (empId && hoursVal > 0) {
@@ -375,6 +383,7 @@
                     row.style.display = 'none';
                 }
             });
+            // 更新篩選總計小時
             document.getElementById('filtered-total-hours').innerText = total.toFixed(1);
         }
 
@@ -385,6 +394,7 @@
             applyFilters();
         }
 
+        // 檢查第 10 欄之後是否要顯示「新增加班欄位」按鈕
         function checkLastRowFilled() {
             const tbody = document.getElementById('ot-tbody');
             const rows = tbody.querySelectorAll('tr');
@@ -408,6 +418,7 @@
             }
         }
 
+        // 新增空白列
         function addNewRow() {
             const tbody = document.getElementById('ot-tbody');
             const timeOps = generateTimeOptions();
@@ -424,6 +435,7 @@
                 <td><input type="text" class="remarks" onblur="handleTranslation(this)" placeholder="泰文自動翻譯"></td>
             `;
             tbody.appendChild(tr);
+            // 自動將滾動區塊拉至底部
             const container = document.getElementById('table-container');
             if (container) {
                 setTimeout(() => {
@@ -437,7 +449,7 @@
             autoSyncRecords();
         }
 
-        // 核心修改處：本地儲存完畢後，同步推送至 Firebase 雲端資料庫
+        // 同步並保存至 LocalStorage 與 Firebase 雲端
         function autoSyncRecords() {
             const rows = document.querySelectorAll('#ot-tbody tr');
             const storageKey = 'ot_permanent_database';
@@ -446,7 +458,7 @@
             rows.forEach((row, index) => {
                 const id = row.querySelector('.emp-id').value;
                 const dayInput = row.querySelector('.ot-day');
-                const rawDateVal = dayInput.value; 
+                const rawDateVal = dayInput.value; // YYYY-MM-DD
                 const dayVal = dayInput.getAttribute('data-display') || rawDateVal || "";
                 const startTime = row.querySelector('.start-time').value;
                 const endTime = row.querySelector('.end-time').value;
@@ -474,8 +486,8 @@
             localStorage.setItem(storageKey, JSON.stringify(history));
             applyFilters();
             checkLastRowFilled();
-
-            // 背景自動同步到 Firebase Firestore (路徑: overtime_database/main_records)
+            
+            // 背景自動同步到 Firebase Firestore
             const lastUpdatedTime = new Date().toLocaleString();
             setDoc(doc(db, "overtime_database", "main_records"), {
                 history: history,
@@ -486,16 +498,17 @@
             }).catch(e => console.error("Firebase 同步失敗:", e));
         }
 
+        // 從 LocalStorage 載入表單資料並渲染出來
         function loadSavedSession() {
             const storageKey = 'ot_permanent_database';
             const history = JSON.parse(localStorage.getItem(storageKey) || '[]');
             if (history.length === 0) return;
 
             const tbody = document.getElementById('ot-tbody');
-            tbody.innerHTML = "";
+            tbody.innerHTML = ""; // 先清空
 
             const timeOps = generateTimeOptions();
-            const rowCount = Math.max(10, history.length); 
+            const rowCount = Math.max(10, history.length); // 至少10行
 
             for (let i = 0; i < rowCount; i++) {
                 const tr = document.createElement('tr');
@@ -542,6 +555,7 @@
             checkLastRowFilled();
         }
 
+        // 清空表單
         function confirmClearForm() {
             openConfirmModal(
                 '確定要清空表單？',
@@ -618,7 +632,7 @@
                     const overlapStart = Math.max(startMin, b.start);
                     const overlapEnd = Math.min(endMin, b.end);
                     if (overlapEnd > overlapStart) deductionMin += (overlapEnd - overlapStart);
-                    
+                  
                     const overlapStartNext = Math.max(startMin, b.start + 1440);
                     const overlapEndNext = Math.min(endMin, b.end + 1440);
                     if (overlapEndNext > overlapStartNext) deductionMin += (overlapEndNext - overlapStartNext);
@@ -628,15 +642,11 @@
             autoSyncRecords();
         }
 
+        // 圖片導出 (保留滾動限制，僅抓取當前10列可視區域)
         async function exportToImage() {
             const element = document.getElementById('ot-form');
-            const tableContainer = document.getElementById('table-container');
-            
-            if (tableContainer) {
-                tableContainer.classList.remove('max-h-[660px]', 'overflow-y-auto');
-            }
-
             const rows = document.querySelectorAll('#ot-tbody tr');
+            
             rows.forEach(row => {
                 const dayInput = row.querySelector('.ot-day');
                 const select = row.querySelector('.day-type-select');
@@ -659,10 +669,6 @@
                 }
             });
             const canvas = await html2canvas(element, { scale: 2, useCORS: true, backgroundColor: "#ffffff" });
-            if (tableContainer) {
-                tableContainer.classList.add('max-h-[660px]', 'overflow-y-auto');
-            }
-
             rows.forEach(row => {
                 const dayInput = row.querySelector('.ot-day');
                 const select = row.querySelector('.day-type-select');
@@ -680,6 +686,7 @@
             showToast('圖片已匯出');
         }
 
+        // 導出所有已輸入的列為 Excel
         function exportToExcel() {
             const rows = document.querySelectorAll('#ot-tbody tr');
             const dataRows = [];
@@ -706,6 +713,7 @@
             showToast('完整 Excel 已匯出');
         }
 
+        // 導出目前【篩選結果】為 Excel (包含格式修正與總時數統計)
         function exportFilteredToExcel() {
             const rows = document.querySelectorAll('#ot-tbody tr');
             const dataRows = [];
@@ -765,6 +773,139 @@
             showToast('篩選結果 Excel 已匯出');
         }
 
+        // 輔助格式化時間數據 (支援分數格式及一般文字格式，對齊下拉選單 30 分鐘級距)
+        function formatExcelTime(val) {
+            if (val === undefined || val === null) return "";
+            if (typeof val === 'number') {
+                let totalSeconds = Math.round(val * 24 * 3600);
+                let hours = Math.floor(totalSeconds / 3600);
+                let minutes = Math.floor((totalSeconds % 3600) / 60);
+                minutes = Math.round(minutes / 30) * 30;
+                if (minutes === 60) {
+                    hours += 1;
+                    minutes = 0;
+                }
+                return `${String(hours % 24).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
+            }
+            return String(val).trim();
+        }
+
+        // 匯入 EXCEL 核心處理常規函數
+        function importExcel(input) {
+            const file = input.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, {type: 'array', cellDates: true, dateNF: 'yyyy-mm-dd'});
+                    const firstSheetName = workbook.SheetNames[0];
+                    const worksheet = workbook.Sheets[firstSheetName];
+                    const json = XLSX.utils.sheet_to_json(worksheet, {header: 1});
+                    if (json.length < 5) {
+                        showToast('匯入失敗：Excel 資料行數不足，無有效數據');
+                        return;
+                    }
+
+                    const importedRows = json.slice(4);
+                    const tbody = document.getElementById('ot-tbody');
+                    tbody.innerHTML = ""; 
+                    const timeOps = generateTimeOptions();
+                    const totalRowsToRender = Math.max(10, importedRows.length);
+                    
+                    for (let i = 0; i < totalRowsToRender; i++) {
+                        const tr = document.createElement('tr');
+                        tr.innerHTML = `
+                            <td><select class="emp-id" onchange="handleRowEmpChange(this)"><option value="">選擇</option>${Object.keys(empMap).map(id => `<option value="${id}">${id}</option>`).join('')}</select></td>
+                            <td class="bg-gray-50"><input type="text" class="emp-name" readonly placeholder="-"></td>
+                            <td class="px-1 relative"><div class="day-container flex flex-col items-center justify-center h-full gap-0"><input type="date" class="ot-day h-7" onchange="handleDateChange(this)"><div class="w-full day-type-wrapper"><select class="day-type-select type-select hidden" onchange="calculateRowHours(this)"><option value="平日">平日วันธรรมดา</option><option value="假日">假日วันหยุด</option></select><div class="export-text-overlay"></div></div></div></td>
+                            <td class="w-24"><select class="start-time font-mono" onchange="calculateRowHours(this)"><option value="">開始</option>${timeOps}</select></td>
+                            <td class="w-24"><select class="end-time font-mono" onchange="calculateRowHours(this)"><option value="">結束</option>${timeOps}</select></td>
+                            <td class="bg-blue-50"><input type="number" class="total-hours font-bold text-blue-700" readonly></td>
+                            <td><select class="job-desc" onchange="autoSyncRecords()"><option value="">選擇</option>${jobOptions.map(opt => `<option value="${opt}">${opt}</option>`).join('')}</select></td>
+                            <td><input type="text" class="remarks" onblur="handleTranslation(this)" placeholder="泰文自動翻譯"></td>
+                        `;
+                        tbody.appendChild(tr);
+
+                        const rData = importedRows[i];
+                        if (rData && rData[0] !== undefined && String(rData[0]).trim() !== "" && !String(rData[0]).includes("總計")) {
+                            const empId = String(rData[0]).trim();
+                            const empSelect = tr.querySelector('.emp-id');
+                            empSelect.value = empId;
+                            tr.querySelector('.emp-name').value = empMap[empId] || rData[1] || "";
+
+                            const dayTypeSelect = tr.querySelector('.day-type-select');
+                            if (empId === "13056") {
+                                dayTypeSelect.classList.remove('hidden');
+                                dayTypeSelect.value = "平日";
+                            }
+
+                            let rawDateStr = "";
+                            let cellVal = rData[2];
+                            if (cellVal instanceof Date) {
+                                const yyyy = cellVal.getFullYear();
+                                const mm = (cellVal.getMonth() + 1).toString().padStart(2, '0');
+                                const dd = cellVal.getDate().toString().padStart(2, '0');
+                                rawDateStr = `${yyyy}/${mm}/${dd}`;
+                            } else {
+                                rawDateStr = String(cellVal || "").trim();
+                            }
+
+                            if (rawDateStr) {
+                                if (empId === "13056") {
+                                    if (rawDateStr.includes("假日")) {
+                                        dayTypeSelect.value = "假日";
+                                    } else {
+                                        dayTypeSelect.value = "平日";
+                                    }
+                                }
+                                
+                                const cleanDateStr = rawDateStr.replace(/\s*\(.*?\)/g, "").trim();
+                                const parts = cleanDateStr.split(/[/-]/);
+                                if (parts.length === 3) {
+                                    const yyyy = parts[0];
+                                    const mm = parts[1].padStart(2, '0');
+                                    const dd = parts[2].padStart(2, '0');
+                                    const formattedForInput = `${yyyy}-${mm}-${dd}`;
+                                    const formattedForDisplay = `${yyyy}/${mm}/${dd}`;
+                                    const dayInput = tr.querySelector('.ot-day');
+                                    dayInput.value = formattedForInput;
+                                    dayInput.setAttribute('data-display', formattedForDisplay);
+                                    dayInput.style.color = "black";
+                                }
+                            }
+
+                            tr.querySelector('.start-time').value = formatExcelTime(rData[3]);
+                            tr.querySelector('.end-time').value = formatExcelTime(rData[4]);
+                            
+                            tr.querySelector('.total-hours').value = rData[5] !== undefined ? parseFloat(rData[5]).toFixed(1) : "";
+
+                            const jobVal = String(rData[6] || "").trim();
+                            if (jobOptions.includes(jobVal)) {
+                                tr.querySelector('.job-desc').value = jobVal;
+                            } else {
+                                const matched = jobOptions.find(opt => opt.includes(jobVal) || jobVal.includes(opt));
+                                if (matched) tr.querySelector('.job-desc').value = matched;
+                            }
+
+                            tr.querySelector('.remarks').value = String(rData[7] || "").trim();
+                        }
+                    }
+
+                    checkLastRowFilled();
+                    autoSyncRecords();
+                    showToast('主表 EXCEL 資料已成功匯入！');
+                } catch (err) {
+                    console.error("EXCEL 匯入解析出錯: ", err);
+                    showToast('匯入失敗，請確認該 Excel 是否為正常導出的主表格式');
+                } finally {
+                    input.value = '';
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        // 初始化表格基礎結構 (10行)
         function initTable() {
             const tbody = document.getElementById('ot-tbody');
             tbody.innerHTML = ""; 
@@ -792,19 +933,17 @@
             applyFilters();
         }
 
-        // 核心載入邏輯修正：先用本地 LocalStorage 加速開啟，隨後從 Firebase 雲端獲取最新同步資料覆蓋
         window.onload = async function() {
             document.getElementById('gen-time').innerText = new Date().toLocaleString();
             initTable();
             loadSavedSession(); 
 
             try {
-                // 從 Firebase 的 overtime_database/main_records 文件中讀取
+                // 從 Firebase 讀取
                 const docSnap = await getDoc(doc(db, "overtime_database", "main_records"));
                 if (docSnap.exists()) {
                     const cloudData = docSnap.data();
                     if (cloudData && cloudData.history) {
-                        // 更新本地緩存並重新渲染，確保兩端一致
                         localStorage.setItem('ot_permanent_database', JSON.stringify(cloudData.history));
                         loadSavedSession();
                         if (cloudData.lastUpdated) {
@@ -817,7 +956,7 @@
             }
         };
 
-        // 重要關鍵：將所有被 HTML inline 事件(onclick/onchange等) 呼叫的函式掛載至 window 全域物件中
+        // 將所有被 HTML 呼叫的函式掛載至 window (因 module 封裝限制)
         window.exportToImage = exportToImage;
         window.exportToExcel = exportToExcel;
         window.exportFilteredToExcel = exportFilteredToExcel;
@@ -830,6 +969,7 @@
         window.calculateRowHours = calculateRowHours;
         window.handleTranslation = handleTranslation;
         window.closeConfirmModal = closeConfirmModal;
+        window.importExcel = importExcel; // 3.0版新增
     </script>
 </body>
 </html>
