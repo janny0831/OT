@@ -10,157 +10,77 @@
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&family=Noto+Sans+Thai:wght@400;700&display=swap');
         
-        body {
-            font-family: 'Noto Sans TC', 'Noto Sans Thai', sans-serif;
-            background-color: #f3f4f6;
-        }
-
-        .form-container {
-            background-color: white;
-            padding: 30px;
-            width: 1100px; 
-            margin-left: auto;
-            margin-right: auto;
-            position: relative;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            table-layout: fixed;
-        }
-
-        th, td {
-            border: 1px solid #000;
-            padding: 4px;
-            text-align: center;
-            vertical-align: middle;
-            height: 60px;
-            overflow: visible;
-        }
-
-        select, input {
-            width: 100%;
-            height: 100%;
-            border: none;
-            outline: none;
-            background: transparent;
-            text-align: center;
-            text-align-last: center;
-            appearance: none;
-            -webkit-appearance: none;
-            cursor: pointer;
-            padding: 0;
-            margin: 0;
-            display: block;
-            line-height: 1.2;
-            font-size: 13px;
-        }
-
-        input[type="date"]::-webkit-calendar-picker-indicator {
-            position: absolute;
-            left: 0;
-            top: 0;
-            width: 100%;
-            height: 100%;
-            margin: 0;
-            padding: 0;
-            cursor: pointer;
-            opacity: 0;
-        }
-
-        .filter-input {
-            border: 1px solid #e2e8f0 !important;
-            background-color: white !important;
-            border-radius: 6px;
-            height: 32px !important;
-            width: 150px !important;
-            padding: 0 8px !important;
-            font-size: 12px;
-            position: relative;
-        }
-
-        .type-select {
-            font-size: 10px;
-            background-color: #fffbeb;
-            border: 1px solid #fcd34d !important;
-            border-radius: 4px;
-            height: 20px !important;
-            margin-top: -4px; 
-            padding: 0 1px;
-            font-weight: bold;
-            color: #92400e;
-        }
-
-        .tab-btn {
-            padding: 12px 24px;
-            cursor: pointer;
-            border-bottom: 3px solid transparent;
-            transition: all 0.2s;
-            font-weight: bold;
-            color: #6b7280;
-            background-color: #f9fafb;
-        }
-        .tab-btn.active {
-            border-bottom: 3px solid #2563eb;
-            color: #2563eb;
-            background-color: white;
-        }
-        .tab-content { display: none; }
-        .tab-content.active { display: block; }
-
-        .record-table th { background-color: #f8fafc; font-size: 11px; height: 40px; }
-        .record-table td { font-size: 12px; height: 45px; border: 1px solid #e2e8f0; }
-
-        .translating { background-color: #f0f9ff !important; color: #0369a1; font-style: italic; }
-
-        #confirm-modal, #edit-modal {
-            display: none;
-            position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.6);
-            z-index: 2000;
-            justify-content: center;
-            align-items: center;
-            backdrop-filter: blur(2px);
-        }
-
-        .toast {
-            position: fixed;
-            bottom: 30px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: #1f2937;
-            color: white;
-            padding: 12px 24px;
-            border-radius: 9999px;
-            display: none;
-            z-index: 3000;
-            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
-            font-weight: bold;
-        }
-
-        .export-text-overlay {
-            display: none;
-            font-size: 10px; font-weight: bold; color: #b45309; background-color: #fffbeb;
-            border: 1px solid #fcd34d; border-radius: 4px; width: 100%; padding: 1px 0;
-            margin-top: -4px;
-        }
-
-        .sync-indicator {
-            position: absolute;
-            top: 10px;
-            right: 10px;
-            font-size: 12px;
-            font-weight: bold;
-        }
-
-        @media print {
-            .no-print-area { display: none; }
-            body { background-color: white; padding: 0; }
-            .form-container { box-shadow: none; margin: 0; width: 100%; }
-        }
+        body { font-family: 'Noto Sans TC', 'Noto Sans Thai', sans-serif; background-color: #f3f4f6; } .form-container { background-color: white; padding: 30px;
+        width: 1100px; margin-left: auto; margin-right: auto; } table { width: 100%; border-collapse: collapse; table-layout: fixed;
+        } th, td { border: 1px solid #000; padding: 4px; text-align: center; vertical-align: middle; height: 60px; overflow: visible;
+        } select, input { width: 100%; height: 100%; border: none; outline: none; background: transparent; text-align: center; text-align-last: center; appearance: none;
+        -webkit-appearance: none; cursor: pointer; padding: 0; margin: 0; display: block; line-height: 1.2; font-size: 13px; } input[type="date"]::-webkit-calendar-picker-indicator { position: absolute;
+        left: 0; top: 0; width: 100%; height: 100%; margin: 0; padding: 0; cursor: pointer; opacity: 0;
+        } .filter-input { border: 1px solid #d1d5db !important; background-color: white !important; border-radius: 6px; height: 34px !important; width: 140px !important;
+        padding: 0 8px !important; font-size: 12px; position: relative; } .filter-select { border: 1px solid #d1d5db !important; background-color: white !important;
+        border-radius: 6px; height: 34px !important; width: 130px !important; padding: 0 8px !important; font-size: 12px; font-weight: bold;
+        } .type-select { font-size: 10px; background-color: #fffbeb; border: 1px solid #fcd34d !important; border-radius: 4px; height: 20px !important; margin-top: -4px;
+        padding: 0 1px; font-weight: bold; color: #92400e; } .translating { background-color: #f0f9ff !important; color: #0369a1; font-style: italic;
+        } #confirm-modal, #edit-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 2000;
+        justify-content: center; align-items: center; backdrop-filter: blur(2px); } .toast { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); background: #1f2937;
+        color: white; padding: 12px 24px; border-radius: 9999px; display: none; z-index: 3000; box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        font-weight: bold; } .export-text-overlay { display: none; font-size: 10px; font-weight: bold; color: #b45309; background-color: #fffbeb; border: 1px solid #fcd34d;
+        border-radius: 4px; width: 100%; padding: 1px 0; margin-top: -4px; } @media print { .no-print-area { display: none;
+        } body { background-color: white; padding: 0; } .form-container { box-shadow: none; margin: 0; width: 100%;
+        } #table-container { max-height: none !important; overflow: visible !important; } }
     </style>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-analytics.js";
+        import { getDatabase, ref, set, get, child } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+        // 您的 Firebase Web 應用程式配置
+        const firebaseConfig = {
+            apiKey: "AIzaSyB-PCNtremx3bmUZk-tk7LLo-zuIaD4yn8",
+            authDomain: "thailand-26530.firebaseapp.com",
+            projectId: "thailand-26530",
+            storageBucket: "thailand-26530.firebasestorage.app",
+            messagingSenderId: "383864827104",
+            appId: "1:383864827104:web:3dfcebf1045debf494f485",
+            measurementId: "G-HCRB6KC4CN"
+        };
+
+        // 初始化 Firebase
+        const app = initializeApp(firebaseConfig);
+        const analytics = getAnalytics(app);
+        const db = getDatabase(app);
+
+        // 將雲端同步功能暴露至全域，以便現有原生 JavaScript 調用
+        window.saveToFirebase = function(historyData) {
+            set(ref(db, 'ot_form_state'), {
+                lastUpdated: new Date().toLocaleString(),
+                currentSessionId: window.currentSessionId || Date.now(),
+                data: historyData
+            }).catch((error) => {
+                console.error("Firebase 雲端同步失敗:", error);
+            });
+        };
+
+        window.loadFormFromFirebase = async function() {
+            try {
+                const dbRef = ref(db);
+                const snapshot = await get(child(dbRef, 'ot_form_state'));
+                if (snapshot.exists()) {
+                    const cloudData = snapshot.val();
+                    if (cloudData && cloudData.data) {
+                        localStorage.setItem('ot_permanent_database', JSON.stringify(cloudData.data));
+                        if (cloudData.currentSessionId) window.currentSessionId = cloudData.currentSessionId;
+                        if (cloudData.lastUpdated) document.getElementById('gen-time').innerText = cloudData.lastUpdated;
+                    }
+                }
+            } catch (error) {
+                console.error("讀取 Firebase 雲端資料失敗，採用本地暫存:", error);
+            }
+            // 雲端資料撈回並寫入 LocalStorage 後，執行原本網頁的表格初使化與渲染
+            window.loadSavedSession();
+        };
+    </script>
 </head>
 <body class="p-4">
 
@@ -180,183 +100,102 @@
 
     <div id="toast" class="toast">操作成功</div>
 
-    <div id="edit-modal">
-        <div class="bg-white p-6 rounded-lg shadow-2xl w-full max-w-lg">
-            <h3 class="text-xl font-bold mb-4 border-b pb-2">編輯加班紀錄 (แก้ไขข้อมูล)</h3>
-            <input type="hidden" id="edit-record-id">
-            <div class="grid grid-cols-2 gap-4 mb-4">
-                <div>
-                    <label class="block text-sm font-bold text-gray-700">日期 (月/日)</label>
-                    <input type="text" id="edit-day" class="border rounded p-2 w-full bg-gray-50">
-                </div>
-                <div>
-                    <label class="block text-sm font-bold text-gray-700">類型 (限娜萌)</label>
-                    <select id="edit-type" class="border rounded p-2 w-full bg-gray-50">
-                        <option value="平日">平日</option>
-                        <option value="假日">假日</option>
+    <div class="max-w-7xl mx-auto">
+        
+        <div class="mb-6 flex flex-wrap gap-3 no-print-area bg-white p-4 rounded-lg shadow-md border border-gray-100 items-center">
+            <button onclick="exportToImage()" class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-lg shadow transition flex items-center gap-2 text-sm font-bold active:scale-95">
+                匯出圖片 (Export Image)
+            </button>
+            <button onclick="exportToExcel()" class="bg-green-600 hover:bg-green-700 text-white px-5 py-2.5 rounded-lg shadow transition flex items-center gap-2 text-sm font-bold active:scale-95">
+                匯出主表 Excel (All Rows)
+            </button>
+            <button onclick="document.getElementById('import-excel-file').click()" class="bg-purple-600 hover:bg-purple-700 text-white px-5 py-2.5 rounded-lg shadow transition flex items-center gap-2 text-sm font-bold active:scale-95">
+                匯入主表 Excel (Import Excel)
+            </button>
+            <input type="file" id="import-excel-file" class="hidden" accept=".xlsx, .xls" onchange="importExcel(this)">
+            
+            <button onclick="exportFilteredToExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 rounded-lg shadow transition flex items-center gap-2 text-sm font-bold active:scale-95">
+                匯出篩選結果 Excel (Filtered)
+            </button>
+            <button onclick="window.print()" class="bg-gray-600 hover:bg-gray-700 text-white px-5 py-2.5 rounded-lg shadow transition flex items-center gap-2 text-sm font-bold active:scale-95">
+                列印 (Print)
+            </button>
+            <button onclick="confirmClearForm()" class="bg-red-600 hover:bg-red-700 text-white px-5 py-2.5 rounded-lg shadow transition flex items-center gap-2 ml-auto text-sm font-bold active:scale-95">
+                一鍵清空目前表單 (ล้างข้อมูลหน้าหลัก)
+            </button>
+        </div>
+
+        <div class="mb-6 bg-white p-5 rounded-lg shadow-md border border-gray-100 no-print-area flex flex-wrap items-center justify-between gap-4">
+            <div class="flex flex-wrap items-center gap-4">
+                <div class="flex items-center gap-2">
+                    <span class="font-bold text-gray-700 text-sm">篩選員工 (Filter Emp):</span>
+                    <select id="filter-emp" class="filter-select" onchange="applyFilters()">
+                        <option value="ALL">全部 (All)</option>
+                        <option value="13031">阿凱 Krai (13031)</option>
+                        <option value="13056">娜萌 Mon (13056)</option>
                     </select>
                 </div>
-                <div>
-                    <label class="block text-sm font-bold text-gray-700">時間範圍</label>
-                    <input type="text" id="edit-range" class="border rounded p-2 w-full bg-gray-50">
+                <div class="flex items-center gap-2">
+                    <span class="font-bold text-gray-700 text-sm">日期篩選 (Filter Date):</span>
+                    <input type="date" id="filter-start-date" class="filter-input" onchange="applyFilters()">
+                    <span class="text-gray-400 text-sm">至 (To)</span>
+                    <input type="date" id="filter-end-date" class="filter-input" onchange="applyFilters()">
                 </div>
-                <div>
-                    <label class="block text-sm font-bold text-gray-700">時數</label>
-                    <input type="number" step="0.1" id="edit-hours" class="border rounded p-2 w-full bg-gray-50">
-                </div>
+                <button onclick="resetFilters()" class="px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg text-xs font-bold transition active:scale-95">
+                    重設篩選 (Reset)
+                </button>
             </div>
-            <div class="mb-4">
-                <label class="block text-sm font-bold text-gray-700">工作內容</label>
-                <input type="text" id="edit-job" class="border rounded p-2 w-full bg-gray-50">
-            </div>
-            <div class="mb-6">
-                <label class="block text-sm font-bold text-gray-700">備註</label>
-                <textarea id="edit-remarks" class="border rounded p-2 w-full h-24 bg-gray-50"></textarea>
-            </div>
-            <div class="flex justify-end gap-3">
-                <button onclick="closeEditModal()" class="px-4 py-2 bg-gray-400 text-white rounded hover:bg-gray-500 transition">取消</button>
-                <button onclick="saveEditRecord()" class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition font-bold">儲存變更</button>
+            
+            <div class="bg-blue-50 text-blue-800 px-6 py-3 rounded-xl border border-blue-100 flex items-center gap-3">
+                <span class="font-bold text-sm">目前篩選總計 (Filtered Total):</span>
+                <span id="filtered-total-hours" class="text-2xl font-black text-blue-700">0.0</span>
+                <span class="font-bold text-xs">小時 (Hrs)</span>
             </div>
         </div>
-    </div>
 
-    <div class="max-w-7xl mx-auto">
-        <div class="flex no-print-area mb-0 bg-gray-200 rounded-t-lg overflow-hidden shadow-sm">
-            <div onclick="switchTab('form-page', this)" class="tab-btn active">加班申請單 (Form)</div>
-            <div onclick="switchTab('krai-page', this)" class="tab-btn">阿凱 Krai 記錄</div>
-            <div onclick="switchTab('mon-page', this)" class="tab-btn">娜萌 Mon 記錄</div>
-        </div>
-
-        <div id="form-page" class="tab-content active">
-            <div class="mb-6 flex flex-wrap gap-4 no-print-area bg-white p-4 rounded-b-lg shadow-md border-t border-gray-100 items-center">
-                <button onclick="exportToImage()" class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded shadow transition flex items-center gap-2 text-sm font-bold active:scale-95">
-                    匯出圖片 (Export Image)
-                </button>
-                <button onclick="exportToExcel()" class="bg-green-600 hover:bg-green-700 text-white px-5 py-2 rounded shadow transition flex items-center gap-2 text-sm font-bold active:scale-95">
-                    匯出主表 Excel (Export XLSX)
-                </button>
-                <button onclick="window.print()" class="bg-gray-600 hover:bg-gray-700 text-white px-5 py-2 rounded shadow transition flex items-center gap-2 text-sm font-bold active:scale-95">
-                    列印 (Print)
-                </button>
-                <button onclick="confirmClearForm()" class="bg-red-600 hover:bg-red-700 text-white px-5 py-2 rounded shadow transition flex items-center gap-2 ml-auto text-sm font-bold active:scale-95">
-                    一鍵清空目前表單 (ล้างข้อมูลหน้าหลัก)
-                </button>
-
-                <div id="save-loader" class="flex items-center text-gray-500 text-sm italic ml-4 opacity-0 transition-opacity">
-                    <svg class="animate-spin h-4 w-4 mr-2 text-indigo-500" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
-                    同步中...
-                </div>
+        <div id="ot-form" class="form-container shadow-xl rounded-lg">
+            <div class="text-center mb-4">
+                <h2 class="text-2xl font-bold text-gray-800">大量科技股份有限公司</h2>
+                <h1 class="text-xl font-bold text-gray-700">加班申請單 (แบบ傳專ฟอร์มขอทำงานล่วงเวลา)</h1>
             </div>
-
-            <div id="ot-form" class="form-container shadow-xl">
-                <div id="sync-status" class="sync-indicator text-green-600">● 雲端已連線</div>
-                
-                <div class="text-center mb-4">
-                    <h2 class="text-2xl font-bold text-gray-800">大量科技股份有限公司</h2>
-                    <h1 class="text-xl font-bold text-gray-700">加班申請單 (แบบฟอร์มขอทำงานล่วงเวลา)</h1>
-                </div>
-                <div class="flex justify-end mb-4 px-2">
-                    <span class="font-bold text-gray-800 underline text-sm">單位：管理部 (Unit: HR Department)</span>
-                </div>
-                <table>
-                    <thead class="bg-gray-100 text-[12px]">
+            <div class="flex justify-end mb-4 px-2">
+                <span class="font-bold text-gray-800 underline text-sm">單位：管理部 (Unit: HR Department)</span>
+            </div>
+            
+            <div id="table-container" class="overflow-y-auto max-h-[660px] border border-black rounded-sm relative">
+                <table class="relative">
+                    <thead class="bg-gray-100 text-[12px] sticky top-0 z-10 shadow-[0_1px_0_rgba(0,0,0,1)]">
                         <tr>
-                            <th class="w-20 font-bold">工號<br><span class="text-[9px] text-gray-500 font-normal">รหัสพนักงาน</span></th>
-                            <th class="w-24 font-bold">姓名<br><span class="text-[9px] text-gray-500 font-normal">ชื่อ</span></th>
-                            <th class="w-28 font-bold">月/日<br><span class="text-[9px] text-gray-500 font-normal">เดือน/วัน</span></th>
-                            <th class="w-48 font-bold" colspan="2">開始/結束時間 (24H)<br><span class="text-[9px] text-gray-500 font-normal">เวลาเริ่มต้น - สิ้นสุด</span></th>
-                            <th class="w-16 font-bold">時數<br><span class="text-[9px] text-gray-500 font-normal">ชม.</span></th>
-                            <th class="w-40 font-bold">工作內容<br><span class="text-[9px] text-gray-500 font-normal">ทำงานอะไร</span></th>
-                            <th class="font-bold">備註 (支援泰文自動翻譯)<br><span class="text-[9px] text-gray-500 font-normal">หมายเหตุ (แปลอัตโนมัติ)</span></th>
+                            <th class="w-20 font-bold sticky top-0 bg-gray-100 z-10 border-b border-black">工號<br><span class="text-[9px] text-gray-500 font-normal">รหัสพนักงาน</span></th>
+                            <th class="w-24 font-bold sticky top-0 bg-gray-100 z-10 border-b border-black">姓名<br><span class="text-[9px] text-gray-500 font-normal">ชื่อ</span></th>
+                            <th class="w-28 font-bold sticky top-0 bg-gray-100 z-10 border-b border-black">月/日<br><span class="text-[9px] text-gray-500 font-normal">เดือน/วัน</span></th>
+                            <th class="w-48 font-bold sticky top-0 bg-gray-100 z-10 border-b border-black" colspan="2">開始/結束時間 (24H)<br><span class="text-[9px] text-gray-500 font-normal">เวลาเริ่มต้น - สิ้นสุด</span></th>
+                            <th class="w-16 font-bold sticky top-0 bg-gray-100 z-10 border-b border-black">時數<br><span class="text-[9px] text-gray-500 font-normal">ชม.</span></th>
+                            <th class="w-40 font-bold sticky top-0 bg-gray-100 z-10 border-b border-black">工作內容<br><span class="text-[9px] text-gray-500 font-normal">ทำงานอะไร</span></th>
+                            <th class="font-bold sticky top-0 bg-gray-100 z-10 border-b border-black">備註 (支援泰文自動翻譯)<br><span class="text-[9px] text-gray-500 font-normal">หมายเหตุ (แปลอัตโนมัติ)</span></th>
                         </tr>
                     </thead>
                     <tbody id="ot-tbody"></tbody>
                 </table>
-                <div class="mt-8 flex justify-between items-end px-2">
-                    <div class="text-[11px] text-blue-700 font-bold">
-                        * 13056 扣除邏輯：平日(12-13, 15-15:30) / 假日(7:30-8, 12-13, 17-17:30)<br>
-                        * 其他工號扣除邏輯：(12-13, 17-17:30)
-                    </div>
-                    <div class="text-[10px] text-gray-400 text-right italic">
-                        Generated on: <span id="gen-time"></span>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div id="krai-page" class="tab-content bg-white p-8 rounded-b-lg shadow-xl">
-            <div class="flex justify-between items-center mb-4">
-                <h2 class="text-2xl font-bold text-blue-800">阿凱 Krai (13031) 加班記錄頁面</h2>
-                <div class="flex gap-2">
-                    <button onclick="exportHistoryToExcel('13031')" class="bg-green-50 text-green-700 px-4 py-2 rounded-lg text-sm border border-green-200 hover:bg-green-100 font-bold active:scale-95 transition flex items-center gap-1">
-                        匯出此表 Excel
-                    </button>
-                    <button onclick="clearSpecificRecords('13031')" class="bg-red-50 text-red-600 px-4 py-2 rounded-lg text-sm border border-red-200 hover:bg-red-100 font-bold active:scale-95 transition">清空所有紀錄</button>
-                </div>
             </div>
 
-            <div class="bg-gray-50 p-4 rounded-lg mb-6 flex flex-wrap items-center gap-4 text-sm border border-gray-100">
-                <div class="flex items-center gap-2">
-                    <span class="font-bold text-gray-600">日期篩選 (Filter Date):</span>
-                    <input type="date" id="krai-filter-start" class="filter-input" onchange="renderSavedRecords()">
-                    <span class="text-gray-400">至 (To)</span>
-                    <input type="date" id="krai-filter-end" class="filter-input" onchange="renderSavedRecords()">
-                </div>
-                <button onclick="clearFilter('13031')" class="px-3 py-1 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded text-xs font-bold transition">清除篩選 (Reset)</button>
-                <div class="ml-auto bg-blue-100 text-blue-700 px-4 py-2 rounded-lg border border-blue-200 flex items-center gap-2">
-                    <span class="font-bold">目前篩選總計:</span>
-                    <span id="krai-total-display" class="text-lg font-black">0.0</span>
-                    <span class="font-bold text-xs">小時 (Hrs)</span>
-                </div>
+            <div id="add-row-container" class="no-print-area mt-4 justify-center hidden">
+                <button type="button" onclick="addNewRow()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 px-6 rounded-lg shadow-md transition transform active:scale-95 flex items-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                    </svg>
+                    新增加班欄位 (เพิ่มแถวใหม่)
+                </button>
             </div>
 
-            <div class="overflow-x-auto">
-                <table class="record-table w-full">
-                    <thead>
-                        <tr class="bg-gray-50">
-                            <th>年/月/日</th><th>時間範圍</th><th>時數</th><th>工作內容</th><th>備註</th><th class="w-32">操作</th>
-                        </tr>
-                    </thead>
-                    <tbody id="krai-records-body"></tbody>
-                </table>
-            </div>
-        </div>
-
-        <div id="mon-page" class="tab-content bg-white p-8 rounded-b-lg shadow-xl">
-            <div class="flex justify-between items-center mb-4">
-                <h2 class="text-2xl font-bold text-amber-700">娜萌 Mon (13056) 加班記錄頁面</h2>
-                <div class="flex gap-2">
-                    <button onclick="exportHistoryToExcel('13056')" class="bg-green-50 text-green-700 px-4 py-2 rounded-lg text-sm border border-green-200 hover:bg-green-100 font-bold active:scale-95 transition flex items-center gap-1">
-                        匯出此表 Excel
-                    </button>
-                    <button onclick="clearSpecificRecords('13056')" class="bg-red-50 text-red-600 px-4 py-2 rounded-lg text-sm border border-red-200 hover:bg-red-100 font-bold active:scale-95 transition">清空所有紀錄</button>
+            <div class="mt-8 flex justify-between items-end px-2">
+                <div class="text-[11px] text-blue-700 font-bold">
+                    * 13056 扣除邏輯：平日(12-13, 15-15:30) / 假日(7:30-8, 12-13, 17-17:30)<br>
+                    * 其他工號扣除邏輯：(12-13, 17-17:30)
                 </div>
-            </div>
-
-            <div class="bg-gray-50 p-4 rounded-lg mb-6 flex flex-wrap items-center gap-4 text-sm border border-gray-100">
-                <div class="flex items-center gap-2">
-                    <span class="font-bold text-gray-600">日期篩選 (Filter Date):</span>
-                    <input type="date" id="mon-filter-start" class="filter-input" onchange="renderSavedRecords()">
-                    <span class="text-gray-400">至 (To)</span>
-                    <input type="date" id="mon-filter-end" class="filter-input" onchange="renderSavedRecords()">
+                <div class="text-[10px] text-gray-400 text-right italic">
+                    Generated on: <span id="gen-time"></span>
                 </div>
-                <button onclick="clearFilter('13056')" class="px-3 py-1 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded text-xs font-bold transition">清除篩選 (Reset)</button>
-                <div class="ml-auto bg-amber-100 text-amber-700 px-4 py-2 rounded-lg border border-amber-200 flex items-center gap-2">
-                    <span class="font-bold">目前篩選總計:</span>
-                    <span id="mon-total-display" class="text-lg font-black">0.0</span>
-                    <span class="font-bold text-xs">小時 (Hrs)</span>
-                </div>
-            </div>
-
-            <div class="overflow-x-auto">
-                <table class="record-table w-full">
-                    <thead>
-                        <tr class="bg-gray-50">
-                            <th>年/月/日</th><th>類型</th><th>時間範圍</th><th>時數</th><th>工作內容</th><th>備註</th><th class="w-32">操作</th>
-                        </tr>
-                    </thead>
-                    <tbody id="mon-records-body"></tbody>
-                </table>
             </div>
         </div>
     </div>
@@ -368,6 +207,7 @@
         const empMap = { "13031": "阿凱Krai", "13056": "娜萌Mon" };
         const jobOptions = ["管理部/แผนกบริหาร", "支援資材部/แผนกวัสดุ", "支援生產部/แผนกผลิต"];
 
+        // UI 提示工具
         function showToast(msg) {
             const toast = document.getElementById('toast');
             toast.innerText = msg;
@@ -391,6 +231,7 @@
             confirmCallback = null;
         }
 
+        // 翻譯模組
         function containsThai(text) { return /[\u0E00-\u0E7F]/.test(text); }
 
         async function translateText(text) {
@@ -419,71 +260,108 @@
             autoSyncRecords(); 
         }
 
-        function renderSavedRecords() {
-            const storageKey = 'ot_permanent_database';
-            const history = JSON.parse(localStorage.getItem(storageKey) || '[]');
-            const kraiBody = document.getElementById('krai-records-body');
-            const monBody = document.getElementById('mon-records-body');
-      
-            let kraiTotalHours = 0;
-            let monTotalHours = 0;
+        // 篩選與統計應用核心邏輯
+        function applyFilters() {
+            const empFilter = document.getElementById('filter-emp').value;
+            const startDate = document.getElementById('filter-start-date').value;
+            const endDate = document.getElementById('filter-end-date').value;
+            const rows = document.querySelectorAll('#ot-tbody tr');
+            let total = 0;
 
-            const kStart = document.getElementById('krai-filter-start').value;
-            const kEnd = document.getElementById('krai-filter-end').value;
-            const mStart = document.getElementById('mon-filter-start').value;
-            const mEnd = document.getElementById('mon-filter-end').value;
-
-            kraiBody.innerHTML = '';
-            monBody.innerHTML = '';
-            history.forEach(rec => {
-                const recDate = rec.dayVal.replace(/\//g, '-'); 
+            rows.forEach(row => {
+                const empSelect = row.querySelector('.emp-id');
+                const empId = empSelect.value;
+                const dateInput = row.querySelector('.ot-day');
+                const rawDateStr = dateInput.value;
+                const hoursVal = parseFloat(row.querySelector('.total-hours').value || 0);
                 let show = true;
 
-                if (rec.empId === "13031") {
-                    if (kStart && recDate < kStart) show = false;
-                    if (kEnd && recDate > kEnd) show = false;
-                    
-                    if (show) {
-                        kraiTotalHours += parseFloat(rec.hours || 0);
-                        const tr = document.createElement('tr');
-                        tr.innerHTML = `<td>${rec.dayVal}</td><td>${rec.timeRange}</td><td class="font-bold text-blue-600">${rec.hours}</td><td>${rec.job}</td><td class="text-left px-2 text-[11px]">${rec.remarks}</td><td><div class="flex gap-2 justify-center"><button onclick="openEditModal('${rec.recordId}')" class="text-blue-600 bg-blue-50 px-2 py-1 rounded border border-blue-200 hover:bg-blue-100 text-[11px] font-bold transition active:scale-95">編輯</button><button onclick="deleteSingleRecord('${rec.recordId}')" class="text-red-600 bg-red-50 px-2 py-1 rounded border border-red-200 hover:bg-red-100 text-[11px] font-bold transition active:scale-95">刪除</button></div></td>`;
-                        kraiBody.appendChild(tr);
-                    }
-                } else if (rec.empId === "13056") {
-                    if (mStart && recDate < mStart) show = false;
-                    if (mEnd && recDate > mEnd) show = false;
+                if (empFilter !== 'ALL' && empId !== empFilter) show = false;
 
-                    if (show) {
-                        monTotalHours += parseFloat(rec.hours || 0);
-                        const tr = document.createElement('tr');
-                        tr.innerHTML = `<td>${rec.dayVal}</td><td class="text-orange-600 font-bold">${rec.dayType}</td><td>${rec.timeRange}</td><td class="font-bold text-blue-600">${rec.hours}</td><td>${rec.job}</td><td class="text-left px-2 text-[11px]">${rec.remarks}</td><td><div class="flex gap-2 justify-center"><button onclick="openEditModal('${rec.recordId}')" class="text-blue-600 bg-blue-50 px-2 py-1 rounded border border-blue-200 hover:bg-blue-100 text-[11px] font-bold transition active:scale-95">編輯</button><button onclick="deleteSingleRecord('${rec.recordId}')" class="text-red-600 bg-red-50 px-2 py-1 rounded border border-red-200 hover:bg-red-100 text-[11px] font-bold transition active:scale-95">刪除</button></div></td>`;
-                        monBody.appendChild(tr);
-                    }
+                if (rawDateStr) {
+                    if (startDate && rawDateStr < startDate) show = false;
+                    if (endDate && rawDateStr > endDate) show = false;
+                } else if (startDate || endDate) {
+                    show = false;
+                }
+
+                if (show) {
+                    row.style.display = '';
+                    if (empId && hoursVal > 0) total += hoursVal;
+                } else {
+                    row.style.display = 'none';
                 }
             });
-            document.getElementById('krai-total-display').innerText = kraiTotalHours.toFixed(1);
-            document.getElementById('mon-total-display').innerText = monTotalHours.toFixed(1);
+            document.getElementById('filtered-total-hours').innerText = total.toFixed(1);
         }
 
-        function clearFilter(empId) {
-            if (empId === "13031") {
-                document.getElementById('krai-filter-start').value = "";
-                document.getElementById('krai-filter-end').value = "";
+        function resetFilters() {
+            document.getElementById('filter-emp').value = 'ALL';
+            document.getElementById('filter-start-date').value = '';
+            document.getElementById('filter-end-date').value = '';
+            applyFilters();
+        }
+
+        function checkLastRowFilled() {
+            const tbody = document.getElementById('ot-tbody');
+            const rows = tbody.querySelectorAll('tr');
+            const addBtnContainer = document.getElementById('add-row-container');
+            
+            if (rows.length >= 10) {
+                const checkTargetRow = rows[9];
+                const empIdValue = checkTargetRow.querySelector('.emp-id').value;
+                if (empIdValue && empIdValue !== "") {
+                    addBtnContainer.classList.remove('hidden');
+                    addBtnContainer.classList.add('flex');
+                } else {
+                    if (rows.length === 10) {
+                        addBtnContainer.classList.add('hidden');
+                        addBtnContainer.classList.remove('flex');
+                    }
+                }
             } else {
-                document.getElementById('mon-filter-start').value = "";
-                document.getElementById('mon-filter-end').value = "";
+                addBtnContainer.classList.add('hidden');
+                addBtnContainer.classList.remove('flex');
             }
-            renderSavedRecords();
         }
 
+        // 新增空白列
+        function addNewRow() {
+            const tbody = document.getElementById('ot-tbody');
+            const timeOps = generateTimeOptions();
+            const tr = document.createElement('tr');
+            
+            tr.innerHTML = `
+                <td><select class="emp-id" onchange="handleRowEmpChange(this)"><option value="">選擇</option>${Object.keys(empMap).map(id => `<option value="${id}">${id}</option>`).join('')}</select></td>
+                <td class="bg-gray-50"><input type="text" class="emp-name" readonly placeholder="-"></td>
+                <td class="px-1 relative"><div class="day-container flex flex-col items-center justify-center h-full gap-0"><input type="date" class="ot-day h-7" onchange="handleDateChange(this)"><div class="w-full day-type-wrapper"><select class="day-type-select type-select hidden" onchange="calculateRowHours(this)"><option value="平日">平日วันธรรมดา</option><option value="假日">假日วันหยุด</option></select><div class="export-text-overlay"></div></div></div></td>
+                <td class="w-24"><select class="start-time font-mono" onchange="calculateRowHours(this)"><option value="">開始</option>${timeOps}</select></td>
+                <td class="w-24"><select class="end-time font-mono" onchange="calculateRowHours(this)"><option value="">結束</option>${timeOps}</select></td>
+                <td class="bg-blue-50"><input type="number" class="total-hours font-bold text-blue-700" readonly></td>
+                <td><select class="job-desc" onchange="autoSyncRecords()"><option value="">選擇</option>${jobOptions.map(opt => `<option value="${opt}">${opt}</option>`).join('')}</select></td>
+                <td><input type="text" class="remarks" onblur="handleTranslation(this)" placeholder="泰文自動翻譯"></td>
+            `;
+            tbody.appendChild(tr);
+            const container = document.getElementById('table-container');
+            if (container) {
+                setTimeout(() => {
+                    container.scrollTo({ top: container.scrollHeight, behavior: 'smooth' });
+                }, 50);
+            }
+            autoSyncRecords();
+        }
+
+        // 同步並保存至 Firebase 雲端與本地端 LocalStorage
         function autoSyncRecords() {
             const rows = document.querySelectorAll('#ot-tbody tr');
             const storageKey = 'ot_permanent_database';
-            let history = JSON.parse(localStorage.getItem(storageKey) || '[]');
+            let history = [];
+
             rows.forEach((row, index) => {
                 const id = row.querySelector('.emp-id').value;
                 const dayInput = row.querySelector('.ot-day');
-                const dayVal = dayInput.getAttribute('data-display') || dayInput.value || "";
+                const rawDateVal = dayInput.value;
+                const dayVal = dayInput.getAttribute('data-display') || rawDateVal || "";
                 const startTime = row.querySelector('.start-time').value;
                 const endTime = row.querySelector('.end-time').value;
                 const hours = row.querySelector('.total-hours').value;
@@ -491,127 +369,103 @@
                 const remarks = row.querySelector('.remarks').value;
                 const dayType = row.querySelector('.day-type-select').value;
 
-                const recordId = `SID-${currentSessionId}-ROW-${index}`;
-                const recordIndex = history.findIndex(rec => rec.recordId === recordId);
-
                 if (id && dayVal && startTime && endTime && parseFloat(hours) > 0) {
-                    const updatedRecord = {
-                        recordId: recordId,
+                    history.push({
+                        recordId: `SID-${currentSessionId}-ROW-${index}`,
                         saveDate: new Date().toLocaleDateString(),
                         empId: id,
                         dayVal: dayVal,
+                        rawDate: rawDateVal,
                         dayType: dayType,
                         timeRange: `${startTime} - ${endTime}`,
                         hours: hours,
                         job: job,
                         remarks: remarks
-                    };
-                    if (recordIndex > -1) history[recordIndex] = updatedRecord;
-                    else history.push(updatedRecord);
-                } else if (recordIndex > -1) {
-                    history.splice(recordIndex, 1);
+                    });
                 }
             });
 
             localStorage.setItem(storageKey, JSON.stringify(history));
-            renderSavedRecords();
+            
+            // 同步上傳至 Firebase 雲端資料庫
+            if (typeof window.saveToFirebase === 'function') {
+                window.saveToFirebase(history);
+            }
 
-            if(window.triggerAutoSave) window.triggerAutoSave();
+            applyFilters();
+            checkLastRowFilled();
         }
 
-        function deleteSingleRecord(recordId) {
-            openConfirmModal(
-                '確定刪除紀錄？',
-                '此操作將從歷史資料庫中移除該筆紀錄 (ลบข้อมูลนี้ใช่หรือไม่)',
-                function() {
-                    const storageKey = 'ot_permanent_database';
-                    let history = JSON.parse(localStorage.getItem(storageKey) || '[]');
-                    history = history.filter(rec => rec.recordId !== recordId);
-                    localStorage.setItem(storageKey, JSON.stringify(history));
-                    renderSavedRecords();
-                    showToast('紀錄已成功刪除');
-                }
-            );
-        }
-
-        function clearSpecificRecords(empId) {
-            const name = empMap[empId] || empId;
-            openConfirmModal(
-                `確定清空 ${name} 的所有紀錄？`,
-                '這將永久移除該名員工所有的歷史紀錄，且無法恢復。',
-                function() {
-                    const storageKey = 'ot_permanent_database';
-                    let history = JSON.parse(localStorage.getItem(storageKey) || '[]');
-                    history = history.filter(rec => rec.empId !== empId);
-                    localStorage.setItem(storageKey, JSON.stringify(history));
-                    renderSavedRecords();
-                    showToast(`${name} 的紀錄已全部清空`);
-                }
-            );
-        }
-
-        function openEditModal(recordId) {
+        // 從 LocalStorage 或 Firebase 載入表單資料並渲染
+        function loadSavedSession() {
             const storageKey = 'ot_permanent_database';
             const history = JSON.parse(localStorage.getItem(storageKey) || '[]');
-            const rec = history.find(r => r.recordId === recordId);
-            if (!rec) return;
 
-            document.getElementById('edit-record-id').value = recordId;
-            document.getElementById('edit-day').value = rec.dayVal;
-            document.getElementById('edit-type').value = rec.dayType;
-            document.getElementById('edit-range').value = rec.timeRange;
-            document.getElementById('edit-hours').value = rec.hours;
-            document.getElementById('edit-job').value = rec.job;
-            document.getElementById('edit-remarks').value = rec.remarks;
-            document.getElementById('edit-modal').style.display = 'flex';
-        }
+            const tbody = document.getElementById('ot-tbody');
+            tbody.innerHTML = "";
 
-        function closeEditModal() { document.getElementById('edit-modal').style.display = 'none'; }
+            const timeOps = generateTimeOptions();
+            const rowCount = Math.max(10, history.length);
 
-        function saveEditRecord() {
-            const recordId = document.getElementById('edit-record-id').value;
-            const storageKey = 'ot_permanent_database';
-            let history = JSON.parse(localStorage.getItem(storageKey) || '[]');
-            const index = history.findIndex(r => r.recordId === recordId);
-            if (index > -1) {
-                history[index].dayVal = document.getElementById('edit-day').value;
-                history[index].dayType = document.getElementById('edit-type').value;
-                history[index].timeRange = document.getElementById('edit-range').value;
-                history[index].hours = document.getElementById('edit-hours').value;
-                history[index].job = document.getElementById('edit-job').value;
-                history[index].remarks = document.getElementById('edit-remarks').value;
+            for (let i = 0; i < rowCount; i++) {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><select class="emp-id" onchange="handleRowEmpChange(this)"><option value="">選擇</option>${Object.keys(empMap).map(id => `<option value="${id}">${id}</option>`).join('')}</select></td>
+                    <td class="bg-gray-50"><input type="text" class="emp-name" readonly placeholder="-"></td>
+                    <td class="px-1 relative"><div class="day-container flex flex-col items-center justify-center h-full gap-0"><input type="date" class="ot-day h-7" onchange="handleDateChange(this)"><div class="w-full day-type-wrapper"><select class="day-type-select type-select hidden" onchange="calculateRowHours(this)"><option value="平日">平日วันธรรมดา</option><option value="假日">假日วันหยุด</option></select><div class="export-text-overlay"></div></div></div></td>
+                    <td class="w-24"><select class="start-time font-mono" onchange="calculateRowHours(this)"><option value="">開始</option>${timeOps}</select></td>
+                    <td class="w-24"><select class="end-time font-mono" onchange="calculateRowHours(this)"><option value="">結束</option>${timeOps}</select></td>
+                    <td class="bg-blue-50"><input type="number" class="total-hours font-bold text-blue-700" readonly></td>
+                    <td><select class="job-desc" onchange="autoSyncRecords()"><option value="">選擇</option>${jobOptions.map(opt => `<option value="${opt}">${opt}</option>`).join('')}</select></td>
+                    <td><input type="text" class="remarks" onblur="handleTranslation(this)" placeholder="泰文自動翻譯"></td>
+                `;
+                tbody.appendChild(tr);
 
-                localStorage.setItem(storageKey, JSON.stringify(history));
-                closeEditModal();
-                renderSavedRecords();
-                showToast('變更已儲存');
+                const savedData = history[i];
+                if (savedData) {
+                    const empSelect = tr.querySelector('.emp-id');
+                    empSelect.value = savedData.empId;
+                    tr.querySelector('.emp-name').value = empMap[savedData.empId] || "";
+
+                    const dayTypeSelect = tr.querySelector('.day-type-select');
+                    if (savedData.empId === "13056") {
+                        dayTypeSelect.classList.remove('hidden');
+                        dayTypeSelect.value = savedData.dayType || "平日";
+                    }
+
+                    const dayInput = tr.querySelector('.ot-day');
+                    if (savedData.rawDate) {
+                        dayInput.value = savedData.rawDate;
+                        dayInput.setAttribute('data-display', savedData.dayVal);
+                        dayInput.style.color = "black";
+                    }
+                    tr.querySelector('.start-time').value = savedData.timeRange.split(' - ')[0] || "";
+                    tr.querySelector('.end-time').value = savedData.timeRange.split(' - ')[1] || "";
+                    tr.querySelector('.total-hours').value = savedData.hours;
+                    tr.querySelector('.job-desc').value = savedData.job || "";
+                    tr.querySelector('.remarks').value = savedData.remarks || "";
+                }
             }
+            applyFilters();
+            checkLastRowFilled();
         }
 
         function confirmClearForm() {
             openConfirmModal(
                 '確定要清空表單？',
-                '此操作將清空目前畫面上的所有輸入內容 (ล้างข้อมูลหน้าหลัก)',
+                '此操作將清空目前畫面上的所有輸入內容與雲端備份 (ล้างข้อมูลหน้าหลัก)',
                 function() {
                     currentSessionId = Date.now();
-                    const rows = document.querySelectorAll('#ot-tbody tr');
-                    rows.forEach(row => {
-                        row.querySelector('.emp-id').value = "";
-                        row.querySelector('.emp-name').value = "";
-                        const otDayInput = row.querySelector('.ot-day');
-                        otDayInput.value = "";
-                        otDayInput.removeAttribute('data-display');
-                        otDayInput.style.color = "transparent";
-                        row.querySelector('.start-time').value = "";
-                        row.querySelector('.end-time').value = "";
-                        row.querySelector('.total-hours').value = "";
-                        row.querySelector('.job-desc').value = "";
-                        row.querySelector('.remarks').value = "";
-                    });
-                    showToast('表單已重設');
-                    renderSavedRecords();
+                    localStorage.removeItem('ot_permanent_database');
                     
-                    if(window.triggerAutoSave) window.triggerAutoSave();
+                    // 同步清除 Firebase 雲端狀態
+                    if (typeof window.saveToFirebase === 'function') {
+                        window.saveToFirebase([]);
+                    }
+                    
+                    initTable();
+                    resetFilters();
+                    showToast('表單已重設');
                 }
             );
         }
@@ -625,13 +479,6 @@
             input.setAttribute('data-display', `${yyyy}/${mm}/${dd}`);
             input.style.color = "black";
             autoSyncRecords();
-        }
-
-        function switchTab(tabId, btn) {
-            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-            document.getElementById(tabId).classList.add('active');
-            btn.classList.add('active');
         }
 
         function generateTimeOptions() {
@@ -650,8 +497,12 @@
             const empId = selectElement.value;
             row.querySelector('.emp-name').value = empMap[empId] || "";
             const dayTypeSelect = row.querySelector('.day-type-select');
-            if (empId === "13056") dayTypeSelect.classList.remove('hidden');
-            else { dayTypeSelect.classList.add('hidden'); dayTypeSelect.value = "平日"; }
+            if (empId === "13056") {
+                dayTypeSelect.classList.remove('hidden');
+            } else {
+                dayTypeSelect.classList.add('hidden');
+                dayTypeSelect.value = "平日";
+            }
             calculateRowHours(row.querySelector('.start-time'));
             autoSyncRecords();
         }
@@ -663,6 +514,7 @@
             const endStr = row.querySelector('.end-time').value;
             const totalInput = row.querySelector('.total-hours');
             const dayType = row.querySelector('.day-type-select').value;
+
             if (startStr && endStr) {
                 const toMin = (t) => {
                     const [h, m] = t.split(':').map(Number);
@@ -672,163 +524,30 @@
                 let endMin = toMin(endStr);
                 if (endMin <= startMin) endMin += 1440;
                 let totalMin = endMin - startMin;
+
                 let breaks = (empId === "13056") ?
                     (dayType === "平日" ? [{start: 720, end: 780}, {start: 900, end: 930}] : [{start: 450, end: 480}, {start: 720, end: 780}, {start: 1020, end: 1050}]) :
                     [{start: 720, end: 780}, {start: 1020, end: 1050}];
+
                 let deductionMin = 0;
                 breaks.forEach(b => {
                     const overlapStart = Math.max(startMin, b.start);
                     const overlapEnd = Math.min(endMin, b.end);
                     if (overlapEnd > overlapStart) deductionMin += (overlapEnd - overlapStart);
-                  
+
                     const overlapStartNext = Math.max(startMin, b.start + 1440);
                     const overlapEndNext = Math.min(endMin, b.end + 1440);
                     if (overlapEndNext > overlapStartNext) deductionMin += (overlapEndNext - overlapStartNext);
                 });
+
                 totalInput.value = ((totalMin - deductionMin) / 60).toFixed(1);
             }
             autoSyncRecords();
         }
 
-        async function exportToImage() {
-            const element = document.getElementById('ot-form');
-            const rows = document.querySelectorAll('#ot-tbody tr');
-            rows.forEach(row => {
-                const dayInput = row.querySelector('.ot-day');
-                const select = row.querySelector('.day-type-select');
-                const overlay = row.querySelector('.export-text-overlay');
-                if (!select.classList.contains('hidden')) {
-                    overlay.innerText = select.options[select.selectedIndex].text;
-                    overlay.style.display = 'block';
-                    select.style.visibility = 'hidden';
-                }
-                if (dayInput.value) {
-                    const disp = dayInput.getAttribute('data-display');
-                    const textNode = document.createElement('div');
-                    textNode.className = 'temp-date-text';
-                    textNode.innerText = disp;
-                    textNode.style.position = 'absolute';
-                    textNode.style.top = '10px'; textNode.style.width = '100%';
-                    textNode.style.fontSize = '13px'; textNode.style.zIndex = '10';
-                    dayInput.parentNode.appendChild(textNode);
-                    dayInput.style.visibility = 'hidden';
-                }
-            });
-            const canvas = await html2canvas(element, { scale: 2, useCORS: true, backgroundColor: "#ffffff" });
-            rows.forEach(row => {
-                const dayInput = row.querySelector('.ot-day');
-                const select = row.querySelector('.day-type-select');
-                const overlay = row.querySelector('.export-text-overlay');
-                const tempText = row.querySelector('.temp-date-text');
-                overlay.style.display = 'none';
-                select.style.visibility = 'visible';
-                if (tempText) tempText.remove();
-                dayInput.style.visibility = 'visible';
-            });
-            const link = document.createElement('a');
-            link.download = `加班單_${new Date().toLocaleDateString()}.png`;
-            link.href = canvas.toDataURL('image/png');
-            link.click();
-            showToast('圖片已匯出');
-        }
-
-        function exportToExcel() {
-            const rows = document.querySelectorAll('#ot-tbody tr');
-            const dataRows = [];
-            rows.forEach(row => {
-                const id = row.querySelector('.emp-id').value;
-                if (id) {
-                    const dayInput = row.querySelector('.ot-day');
-                    const dayVal = dayInput.getAttribute('data-display') || dayInput.value;
-                    const dayType = row.querySelector('.day-type-select').value;
-                    dataRows.push([
-                        id, row.querySelector('.emp-name').value, id === "13056" ? `${dayVal} (${dayType})` : dayVal,
-                        row.querySelector('.start-time').value, row.querySelector('.end-time').value,
-                        parseFloat(row.querySelector('.total-hours').value || 0), 
-                        row.querySelector('.job-desc').value,
-                        row.querySelector('.remarks').value
-                    ]);
-                }
-            });
-            const tableData = [["大量科技股份有限公司"], ["加班申請單"], ["", "", "", "", "", "", "單位：管理部"], ["工號", "姓名", "月/日", "開始", "結束", "時數", "內容", "備註"], ...dataRows];
-            const worksheet = XLSX.utils.aoa_to_sheet(tableData);
-            const workbook = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(workbook, worksheet, "Overtime");
-            XLSX.writeFile(workbook, `加班單_${new Date().toLocaleDateString()}.xlsx`);
-            showToast('Excel 已匯出');
-        }
-
-        function exportHistoryToExcel(empId) {
-            const storageKey = 'ot_permanent_database';
-            const history = JSON.parse(localStorage.getItem(storageKey) || '[]');
-            
-            const kStart = document.getElementById('krai-filter-start').value;
-            const kEnd = document.getElementById('krai-filter-end').value;
-            const mStart = document.getElementById('mon-filter-start').value;
-            const mEnd = document.getElementById('mon-filter-end').value;
-
-            const records = history.filter(rec => {
-                if (rec.empId !== empId) return false;
-                const recDate = rec.dayVal.replace(/\//g, '-');
-                if (empId === "13031") {
-                    if (kStart && recDate < kStart) return false;
-                    if (kEnd && recDate > kEnd) return false;
-                } else {
-                    if (mStart && recDate < mStart) return false;
-                    if (mEnd && recDate > mEnd) return false;
-                }
-                return true;
-            });
-            const name = empMap[empId] || empId;
-            if (records.length === 0) { showToast('目前無紀錄可匯出'); return; }
-
-            let totalSum = 0;
-            let tableData = [];
-            if (empId === "13056") {
-                tableData = [["月/日", "類型", "時間範圍", "時數", "工作內容", "備註"]];
-                records.forEach(r => {
-                    const h = parseFloat(r.hours || 0);
-                    totalSum += h;
-                    tableData.push([r.dayVal, r.dayType, r.timeRange, h, r.job, r.remarks]);
-                });
-                tableData.push(["", "總計 (Total)", "", totalSum, "", ""]);
-            } else {
-                tableData = [["月/日", "時間範圍", "時數", "工作內容", "備註"]];
-                records.forEach(r => {
-                    const h = parseFloat(r.hours || 0);
-                    totalSum += h;
-                    tableData.push([r.dayVal, r.timeRange, h, r.job, r.remarks]);
-                });
-                tableData.push(["總計 (Total)", "", totalSum, "", ""]);
-            }
-
-            const ws = XLSX.utils.aoa_to_sheet(tableData);
-            const range = XLSX.utils.decode_range(ws['!ref']);
-            for (let R = range.s.r; R <= range.e.r; ++R) {
-                for (let C = range.s.c; C <= range.e.c; ++C) {
-                    const cell_address = {c: C, r: R};
-                    const cell_ref = XLSX.utils.encode_cell(cell_address);
-                    const cell = ws[cell_ref];
-                    
-                    if (cell && cell.v !== undefined) {
-                        const targetCol = (empId === "13056") ? 3 : 2;
-                        if (C === targetCol && R > 0 && !isNaN(parseFloat(cell.v))) {
-                            cell.t = 'n';
-                            cell.v = parseFloat(cell.v);
-                        }
-                    }
-                }
-            }
-
-            const workbook = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(workbook, ws, "加班歷史紀錄");
-            XLSX.writeFile(workbook, `${name}_加班紀錄_${new Date().toLocaleDateString()}.xlsx`);
-            showToast(`${name} 的歷史紀錄已匯出 (數值格式已修正)`);
-        }
-
         function initTable() {
             const tbody = document.getElementById('ot-tbody');
-            tbody.innerHTML = ""; 
+            tbody.innerHTML = "";
             const timeOps = generateTimeOptions();
             for (let i = 0; i < 10; i++) {
                 const tr = document.createElement('tr');
@@ -844,164 +563,213 @@
                 `;
                 tbody.appendChild(tr);
             }
+            const addBtnContainer = document.getElementById('add-row-container');
+            if (addBtnContainer) {
+                addBtnContainer.classList.add('hidden');
+                addBtnContainer.classList.remove('flex');
+            }
+            applyFilters();
         }
 
-        window.onload = initTable;
-    </script>
-
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-        import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
-
-        const firebaseConfig = {
-            apiKey: "AIzaSyB-PCNtremx3bmUZk-tk7LLo-zuIaD4yn8",
-            authDomain: "thailand-26530.firebaseapp.com",
-            projectId: "thailand-26530",
-            storageBucket: "thailand-26530.firebasestorage.app",
-            messagingSenderId: "383864827104",
-            appId: "1:383864827104:web:3dfcebf1045debf494f485",
-            measurementId: "G-HCRB6KC4CN"
-        };
-
-        const app = initializeApp(firebaseConfig);
-        const db = getFirestore(app);
-        
-        const historyDocRef = doc(db, "overtime_database", "main_records");
-        const formDocRef = doc(db, "ot_data", "current_sheet"); 
-
-        const originalSetItem = localStorage.setItem;
-        localStorage.setItem = function(key, value) {
-            originalSetItem.apply(this, arguments);
-            if (key === 'ot_permanent_database') {
-                saveHistoryToFirebase(JSON.parse(value));
-            }
-        };
-
-        async function saveHistoryToFirebase(historyArray) {
-            try {
-                await setDoc(historyDocRef, { history: historyArray });
-                console.log("已在背景自動同步歷史紀錄至 Firebase。");
-            } catch (e) {
-                console.error("Firebase 自動同步失敗:", e);
-            }
-        }
-
-        async function loadHistoryFromFirebase() {
-            try {
-                const docSnap = await getDoc(historyDocRef);
-                if (docSnap.exists()) {
-                    const data = docSnap.data().history || [];
-                    originalSetItem.call(localStorage, 'ot_permanent_database', JSON.stringify(data));
+        // 圖片導出
+        function exportToImage() {
+            const btnArea = document.querySelector('.no-print-area');
+            const filterArea = document.querySelector('.bg-blue-50').parentElement;
+            
+            const overlayTexts = document.querySelectorAll('.export-text-overlay');
+            const typeSelects = document.querySelectorAll('.day-type-select');
+            
+            typeSelects.forEach((sel, idx) => {
+                if(!sel.classList.contains('hidden')) {
+                    overlayTexts[idx].innerText = sel.options[sel.selectedIndex].text;
+                    overlayTexts[idx].style.display = 'block';
+                    sel.style.display = 'none';
                 }
-            } catch (e) {
-                console.error("Firebase 歷史紀錄讀取失敗:", e);
-            } finally {
-                if (window.renderSavedRecords) window.renderSavedRecords();
-            }
-        }
-
-        let saveTimeout;
-        window.triggerAutoSave = function() {
-            const syncStatus = document.getElementById('sync-status');
-            const saveLoader = document.getElementById('save-loader');
-            
-            if (syncStatus) {
-                syncStatus.innerText = "○ 偵測變更中...";
-                syncStatus.className = "sync-indicator text-amber-500";
-            }
-            if (saveLoader) saveLoader.style.opacity = "1";
-            
-            clearTimeout(saveTimeout);
-            saveTimeout = setTimeout(async () => {
-                await window.performSaveForm();
-            }, 1000);
-        };
-
-        window.performSaveForm = async function() {
-            const rows = [];
-            document.querySelectorAll('#ot-tbody tr').forEach(tr => {
-                rows.push({
-                    id: tr.querySelector('.emp-id').value,
-                    dateVal: tr.querySelector('.ot-day').value,
-                    type: tr.querySelector('.day-type-select').value,
-                    start: tr.querySelector('.start-time').value,
-                    end: tr.querySelector('.end-time').value,
-                    hours: tr.querySelector('.total-hours').value,
-                    job: tr.querySelector('.job-desc').value,
-                    rem: tr.querySelector('.remarks').value,
-                    dataDisplay: tr.querySelector('.ot-day').getAttribute('data-display') || ""
-                });
             });
-            try {
-                const now = new Date().toLocaleString();
-                // ✅ 修正重點：把當下的 Session ID 也存進雲端表單狀態中
-                await setDoc(formDocRef, { rows: rows, lastUpdated: now, sessionId: currentSessionId });
-                
-                const syncStatus = document.getElementById('sync-status');
-                const saveLoader = document.getElementById('save-loader');
-                if (syncStatus) {
-                    syncStatus.innerText = "● 已同步至雲端";
-                    syncStatus.className = "sync-indicator text-green-600";
-                }
-                if (saveLoader) saveLoader.style.opacity = "0";
-                
-                const genTime = document.getElementById('gen-time');
-                if(genTime) genTime.innerText = now;
-            } catch (e) { 
-                console.error(e); 
-                const syncStatus = document.getElementById('sync-status');
-                if (syncStatus) {
-                    syncStatus.innerText = "× 同步失敗";
-                    syncStatus.className = "sync-indicator text-red-600";
-                }
-            }
-        };
 
-        window.loadFormFromFirebase = async function() {
-            try {
-                const snap = await getDoc(formDocRef);
-                if (snap.exists()) {
-                    const d = snap.data();
+            const target = document.getElementById('ot-form');
+            const originalMaxHeight = document.getElementById('table-container').style.maxHeight;
+            document.getElementById('table-container').style.maxHeight = 'none';
+
+            html2canvas(target, { scale: 2, useCORS: true }).then(canvas => {
+                const link = document.createElement('a');
+                link.download = `加班申請單_${new Date().toLocaleDateString().replace(/\//g, '-')}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+
+                document.getElementById('table-container').style.maxHeight = originalMaxHeight;
+                typeSelects.forEach((sel, idx) => {
+                    sel.style.display = '';
+                    overlayTexts[idx].style.display = 'none';
+                });
+                showToast('圖片匯出成功！');
+            });
+        }
+
+        // 匯出 Excel
+        function exportExcel(filteredOnly = false) {
+            const rows = document.querySelectorAll('#ot-tbody tr');
+            let data = [[
+                "工號 (Emp ID)", "姓名 (Name)", "月/日 (Date)", "平日/假日", 
+                "開始時間 (Start)", "結束時間 (End)", "時數 (Hours)", "工作內容 (Job)", "備註 (Remarks)"
+            ]];
+
+            rows.forEach(row => {
+                if (filteredOnly && row.style.display === 'none') return;
+                
+                const empId = row.querySelector('.emp-id').value;
+                if (!empId) return;
+
+                const name = row.querySelector('.emp-name').value;
+                const dayInput = row.querySelector('.ot-day');
+                const dayVal = dayInput.getAttribute('data-display') || dayInput.value || "";
+                const type = row.querySelector('.day-type-select').value;
+                const start = row.querySelector('.start-time').value;
+                const end = row.querySelector('.end-time').value;
+                const hours = row.querySelector('.total-hours').value;
+                const job = row.querySelector('.job-desc').value;
+                const rem = row.querySelector('.remarks').value;
+
+                data.push([empId, name, dayVal, type, start, end, parseFloat(hours || 0), job, rem]);
+            });
+
+            const ws = XLSX.utils.aoa_to_sheet(data);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "加班紀錄");
+            XLSX.writeFile(wb, `加班明細表_${filteredOnly?'篩選結果':'全部'}_${new Date().toLocaleDateString().replace(/\//g, '-')}.xlsx`);
+            showToast('Excel 匯出成功！');
+        }
+
+        function exportToExcel() { exportExcel(false); }
+        function exportFilteredToExcel() { exportExcel(true); }
+
+        // 匯入 Excel 
+        function importExcel(input) {
+            if (!input.files || input.files.length === 0) return;
+            const file = input.files[0];
+            const reader = new FileReader();
+
+            reader.onload = function(e) {
+                const data = new Uint8Array(e.target.result);
+                const workbook = XLSX.read(data, { type: 'array' });
+                const firstSheetName = workbook.SheetNames[0];
+                const worksheet = workbook.Sheets[firstSheetName];
+                const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1 });
+
+                if (jsonData.length <= 1) {
+                    showToast('Excel 檔案中沒有有效數據');
+                    return;
+                }
+
+                const tbody = document.getElementById('ot-tbody');
+                tbody.innerHTML = "";
+                const timeOps = generateTimeOptions();
+                
+                const importedRecords = [];
+                for (let i = 1; i < jsonData.length; i++) {
+                    const rowData = jsonData[i];
+                    if (!rowData || rowData.length === 0 || !rowData[0]) continue;
                     
-                    // ✅ 修正重點：若雲端有存之前的 Session ID，則將目前的 ID 替換回之前的 ID，防止歷史紀錄視為新紀錄而重複
-                    if (d.sessionId) currentSessionId = d.sessionId; 
-                    
-                    if (d.rows) {
-                        const trs = document.querySelectorAll('#ot-tbody tr');
-                        d.rows.forEach((rowObj, i) => {
-                            if (i < trs.length) {
-                                const tr = trs[i];
-                                if (rowObj.id) {
-                                    tr.querySelector('.emp-id').value = rowObj.id;
-                                    window.handleRowEmpChange(tr.querySelector('.emp-id'));
-                                }
-                                if (rowObj.dateVal) {
-                                    const otDay = tr.querySelector('.ot-day');
-                                    otDay.value = rowObj.dateVal;
-                                    if (rowObj.dataDisplay) {
-                                        otDay.setAttribute('data-display', rowObj.dataDisplay);
-                                        otDay.style.color = "black";
-                                    }
-                                }
-                                if (rowObj.type) tr.querySelector('.day-type-select').value = rowObj.type;
-                                if (rowObj.start) tr.querySelector('.start-time').value = rowObj.start;
-                                if (rowObj.end) tr.querySelector('.end-time').value = rowObj.end;
-                                if (rowObj.hours) tr.querySelector('.total-hours').value = rowObj.hours;
-                                if (rowObj.job) tr.querySelector('.job-desc').value = rowObj.job;
-                                if (rowObj.rem) tr.querySelector('.remarks').value = rowObj.rem;
+                    const empId = String(rowData[0]).trim();
+                    if (!empMap[empId]) continue; 
+
+                    let dateVal = rowData[2] ? String(rowData[2]).trim() : "";
+                    let rawDateVal = "";
+                    let dataDisplay = "";
+
+                    if (dateVal) {
+                        if (dateVal.includes('/')) {
+                            dataDisplay = dateVal;
+                            const parts = dateVal.split('/');
+                            if (parts.length === 3) {
+                                rawDateVal = `${parts[0]}-${parts[1].padStart(2,'0')}-${parts[2].padStart(2,'0')}`;
                             }
-                        });
+                        } else if (dateVal.includes('-')) {
+                            rawDateVal = dateVal;
+                            const parts = dateVal.split('-');
+                            if (parts.length === 3) {
+                                dataDisplay = `${parts[0]}/${parts[1]}/${parts[2]}`;
+                            }
+                        } else {
+                            rawDateVal = dateVal;
+                            dataDisplay = dateVal;
+                        }
                     }
-                    const genTime = document.getElementById('gen-time');
-                    if(genTime) genTime.innerText = d.lastUpdated || "-";
+
+                    importedRecords.push({
+                        empId: empId,
+                        name: empMap[empId],
+                        dateVal: rawDateVal,
+                        dataDisplay: dataDisplay,
+                        type: rowData[3] ? String(rowData[3]).trim() : "平日",
+                        start: rowData[4] ? String(rowData[4]).trim() : "",
+                        end: rowData[5] ? String(rowData[5]).trim() : "",
+                        hours: rowData[6] ? String(rowData[6]).trim() : "0.0",
+                        job: rowData[7] ? String(rowData[7]).trim() : "",
+                        rem: rowData[8] ? String(rowData[8]).trim() : ""
+                    });
                 }
-            } catch (e) {
-                console.error("Firebase 即時表單狀態讀取失敗:", e);
+
+                const finalCount = Math.max(10, importedRecords.length);
+                for (let i = 0; i < finalCount; i++) {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td><select class="emp-id" onchange="handleRowEmpChange(this)"><option value="">選擇</option>${Object.keys(empMap).map(id => `<option value="${id}">${id}</option>`).join('')}</select></td>
+                        <td class="bg-gray-50"><input type="text" class="emp-name" readonly placeholder="-"></td>
+                        <td class="px-1 relative"><div class="day-container flex flex-col items-center justify-center h-full gap-0"><input type="date" class="ot-day h-7" onchange="handleDateChange(this)"><div class="w-full day-type-wrapper"><select class="day-type-select type-select hidden" onchange="calculateRowHours(this)"><option value="平日">平日วันธรรมดา</option><option value="假日">假日วันหยุด</option></select><div class="export-text-overlay"></div></div></div></td>
+                        <td class="w-24"><select class="start-time font-mono" onchange="calculateRowHours(this)"><option value="">開始</option>${timeOps}</select></td>
+                        <td class="w-24"><select class="end-time font-mono" onchange="calculateRowHours(this)"><option value="">結束</option>${timeOps}</select></td>
+                        <td class="bg-blue-50"><input type="number" class="total-hours font-bold text-blue-700" readonly></td>
+                        <td><select class="job-desc" onchange="autoSyncRecords()"><option value="">選擇</option>${jobOptions.map(opt => `<option value="${opt}">${opt}</option>`).join('')}</select></td>
+                        <td><input type="text" class="remarks" onblur="handleTranslation(this)" placeholder="泰文自動翻譯"></td>
+                    `;
+                    tbody.appendChild(tr);
+
+                    const rowObj = importedRecords[i];
+                    if (rowObj) {
+                        tr.querySelector('.emp-id').value = rowObj.empId;
+                        tr.querySelector('.emp-name').value = rowObj.name;
+                        
+                        const dayTypeSelect = tr.querySelector('.day-type-select');
+                        if (rowObj.empId === "13056") {
+                            dayTypeSelect.classList.remove('hidden');
+                        }
+                        
+                        if (rowObj.dateVal) {
+                            const otDay = tr.querySelector('.ot-day');
+                            otDay.value = rowObj.dateVal;
+                            if (rowObj.dataDisplay) {
+                                otDay.setAttribute('data-display', rowObj.dataDisplay);
+                                otDay.style.color = "black";
+                            }
+                        }
+                        if (rowObj.type) tr.querySelector('.day-type-select').value = rowObj.type;
+                        if (rowObj.start) tr.querySelector('.start-time').value = rowObj.start;
+                        if (rowObj.end) tr.querySelector('.end-time').value = rowObj.end;
+                        if (rowObj.hours) tr.querySelector('.total-hours').value = rowObj.hours;
+                        if (rowObj.job) tr.querySelector('.job-desc').value = rowObj.job;
+                        if (rowObj.rem) tr.querySelector('.remarks').value = rowObj.rem;
+                    }
+                }
+
+                input.value = ""; 
+                autoSyncRecords();
+                showToast('Excel 資料匯入成功！');
+            };
+
+            reader.readAsArrayBuffer(file);
+        }
+
+        // 頁面初使化載入
+        window.onload = async function() {
+            // 優先嘗試從 Firebase 讀取雲端狀態，讀取完成後會自動執行 window.loadSavedSession()
+            if (typeof window.loadFormFromFirebase === 'function') {
+                await window.loadFormFromFirebase();
+            } else {
+                initTable();
+                loadSavedSession();
             }
         };
-
-        await loadHistoryFromFirebase();
-        await window.loadFormFromFirebase();
     </script>
 </body>
 </html>
