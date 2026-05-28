@@ -9,78 +9,140 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&family=Noto+Sans+Thai:wght@400;700&display=swap');
-        
-        body { font-family: 'Noto Sans TC', 'Noto Sans Thai', sans-serif; background-color: #f3f4f6; } .form-container { background-color: white; padding: 30px;
-        width: 1100px; margin-left: auto; margin-right: auto; } table { width: 100%; border-collapse: collapse; table-layout: fixed;
-        } th, td { border: 1px solid #000; padding: 4px; text-align: center; vertical-align: middle; height: 60px; overflow: visible;
-        } select, input { width: 100%; height: 100%; border: none; outline: none; background: transparent; text-align: center; text-align-last: center; appearance: none;
-        -webkit-appearance: none; cursor: pointer; padding: 0; margin: 0; display: block; line-height: 1.2; font-size: 13px; } input[type="date"]::-webkit-calendar-picker-indicator { position: absolute;
-        left: 0; top: 0; width: 100%; height: 100%; margin: 0; padding: 0; cursor: pointer; opacity: 0;
-        } .filter-input { border: 1px solid #d1d5db !important; background-color: white !important; border-radius: 6px; height: 34px !important; width: 140px !important;
-        padding: 0 8px !important; font-size: 12px; position: relative; } .filter-select { border: 1px solid #d1d5db !important; background-color: white !important;
-        border-radius: 6px; height: 34px !important; width: 130px !important; padding: 0 8px !important; font-size: 12px; font-weight: bold;
-        } .type-select { font-size: 10px; background-color: #fffbeb; border: 1px solid #fcd34d !important; border-radius: 4px; height: 20px !important; margin-top: -4px;
-        padding: 0 1px; font-weight: bold; color: #92400e; } .translating { background-color: #f0f9ff !important; color: #0369a1; font-style: italic;
-        } #confirm-modal, #edit-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 2000;
-        justify-content: center; align-items: center; backdrop-filter: blur(2px); } .toast { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); background: #1f2937;
-        color: white; padding: 12px 24px; border-radius: 9999px; display: none; z-index: 3000; box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
-        font-weight: bold; } .export-text-overlay { display: none; font-size: 10px; font-weight: bold; color: #b45309; background-color: #fffbeb; border: 1px solid #fcd34d;
-        border-radius: 4px; width: 100%; padding: 1px 0; margin-top: -4px; } @media print { .no-print-area { display: none;
-        } body { background-color: white; padding: 0; } .form-container { box-shadow: none; margin: 0; width: 100%;
-        } #table-container { max-height: none !important; overflow: visible !important; } }
+        body {
+            font-family: 'Noto Sans TC', 'Noto Sans Thai', sans-serif;
+            background-color: #f3f4f6;
+        }
+
+        .form-container {
+            background-color: white;
+            padding: 30px;
+            width: 1100px; 
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+        }
+
+        th, td {
+            border: 1px solid #000;
+            padding: 4px;
+            text-align: center;
+            vertical-align: middle;
+            height: 60px;
+            overflow: visible;
+        }
+
+        select, input {
+            width: 100%;
+            height: 100%;
+            border: none;
+            outline: none;
+            background: transparent;
+            text-align: center;
+            text-align-last: center;
+            appearance: none;
+            -webkit-appearance: none;
+            cursor: pointer;
+            padding: 0;
+            margin: 0;
+            display: block;
+            line-height: 1.2;
+            font-size: 13px;
+        }
+
+        input[type="date"]::-webkit-calendar-picker-indicator {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            cursor: pointer;
+            opacity: 0;
+        }
+
+        .filter-input {
+            border: 1px solid #d1d5db !important;
+            background-color: white !important;
+            border-radius: 6px;
+            height: 34px !important;
+            width: 140px !important;
+            padding: 0 8px !important;
+            font-size: 12px;
+            position: relative;
+        }
+
+        .filter-select {
+            border: 1px solid #d1d5db !important;
+            background-color: white !important;
+            border-radius: 6px;
+            height: 34px !important;
+            width: 130px !important;
+            padding: 0 8px !important;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .type-select {
+            font-size: 10px;
+            background-color: #fffbeb;
+            border: 1px solid #fcd34d !important;
+            border-radius: 4px;
+            height: 20px !important;
+            margin-top: -4px; 
+            padding: 0 1px;
+            font-weight: bold;
+            color: #92400e;
+        }
+
+        .translating { background-color: #f0f9ff !important; color: #0369a1; font-style: italic;}
+
+        #confirm-modal, #edit-modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(2px);
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1f2937;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 9999px;
+            display: none;
+            z-index: 3000;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            font-weight: bold;
+        }
+
+        .export-text-overlay {
+            display: none;
+            font-size: 10px; font-weight: bold; color: #b45309; background-color: #fffbeb;
+            border: 1px solid #fcd34d; border-radius: 4px; width: 100%; padding: 1px 0;
+            margin-top: -4px;
+        }
+
+        @media print {
+            .no-print-area { display: none;}
+            body { background-color: white; padding: 0;}
+            .form-container { box-shadow: none; margin: 0; width: 100%;}
+            #table-container { max-height: none !important; overflow: visible !important;}
+        }
     </style>
-
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-        import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-analytics.js";
-        import { getDatabase, ref, set, get, child } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
-
-        // 您的 Firebase Web 應用程式配置
-        const firebaseConfig = {
-            apiKey: "AIzaSyB-PCNtremx3bmUZk-tk7LLo-zuIaD4yn8",
-            authDomain: "thailand-26530.firebaseapp.com",
-            projectId: "thailand-26530",
-            storageBucket: "thailand-26530.firebasestorage.app",
-            messagingSenderId: "383864827104",
-            appId: "1:383864827104:web:3dfcebf1045debf494f485",
-            measurementId: "G-HCRB6KC4CN"
-        };
-
-        // 初始化 Firebase
-        const app = initializeApp(firebaseConfig);
-        const analytics = getAnalytics(app);
-        const db = getDatabase(app);
-
-        // 將雲端同步功能暴露至全域，以便現有原生 JavaScript 調用
-        window.saveToFirebase = function(historyData) {
-            set(ref(db, 'ot_form_state'), {
-                lastUpdated: new Date().toLocaleString(),
-                currentSessionId: window.currentSessionId || Date.now(),
-                data: historyData
-            }).catch((error) => {
-                console.error("Firebase 雲端同步失敗:", error);
-            });
-        };
-
-        window.loadFormFromFirebase = async function() {
-            try {
-                const dbRef = ref(db);
-                const snapshot = await get(child(dbRef, 'ot_form_state'));
-                if (snapshot.exists()) {
-                    const cloudData = snapshot.val();
-                    if (cloudData && cloudData.data) {
-                        localStorage.setItem('ot_permanent_database', JSON.stringify(cloudData.data));
-                        if (cloudData.currentSessionId) window.currentSessionId = cloudData.currentSessionId;
-                        if (cloudData.lastUpdated) document.getElementById('gen-time').innerText = cloudData.lastUpdated;
-                    }
-                }
-            } catch (error) {
-                console.error("讀取 Firebase 雲端資料失敗，採用本地暫存:", error);
-            }
-            // 雲端資料撈回並寫入 LocalStorage 後，執行原本網頁的表格初使化與渲染
-            window.loadSavedSession();
-        };
-    </script>
 </head>
 <body class="p-4">
 
@@ -109,11 +171,6 @@
             <button onclick="exportToExcel()" class="bg-green-600 hover:bg-green-700 text-white px-5 py-2.5 rounded-lg shadow transition flex items-center gap-2 text-sm font-bold active:scale-95">
                 匯出主表 Excel (All Rows)
             </button>
-            <button onclick="document.getElementById('import-excel-file').click()" class="bg-purple-600 hover:bg-purple-700 text-white px-5 py-2.5 rounded-lg shadow transition flex items-center gap-2 text-sm font-bold active:scale-95">
-                匯入主表 Excel (Import Excel)
-            </button>
-            <input type="file" id="import-excel-file" class="hidden" accept=".xlsx, .xls" onchange="importExcel(this)">
-            
             <button onclick="exportFilteredToExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 rounded-lg shadow transition flex items-center gap-2 text-sm font-bold active:scale-95">
                 匯出篩選結果 Excel (Filtered)
             </button>
@@ -169,7 +226,7 @@
                             <th class="w-20 font-bold sticky top-0 bg-gray-100 z-10 border-b border-black">工號<br><span class="text-[9px] text-gray-500 font-normal">รหัสพนักงาน</span></th>
                             <th class="w-24 font-bold sticky top-0 bg-gray-100 z-10 border-b border-black">姓名<br><span class="text-[9px] text-gray-500 font-normal">ชื่อ</span></th>
                             <th class="w-28 font-bold sticky top-0 bg-gray-100 z-10 border-b border-black">月/日<br><span class="text-[9px] text-gray-500 font-normal">เดือน/วัน</span></th>
-                            <th class="w-48 font-bold sticky top-0 bg-gray-100 z-10 border-b border-black" colspan="2">開始/結束時間 (24H)<br><span class="text-[9px] text-gray-500 font-normal">เวลาเริ่มต้น - สิ้นสุด</span></th>
+                            <th class="w-48 font-bold sticky top-0 bg-gray-100 z-10 border-b border-black" colspan="2">開始/結束時間 (24H)<br><span class="text-[9px] text-gray-500 font-normal">เวลาเริ่มต้น - Сิ้นสุด</span></th>
                             <th class="w-16 font-bold sticky top-0 bg-gray-100 z-10 border-b border-black">時數<br><span class="text-[9px] text-gray-500 font-normal">ชม.</span></th>
                             <th class="w-40 font-bold sticky top-0 bg-gray-100 z-10 border-b border-black">工作內容<br><span class="text-[9px] text-gray-500 font-normal">ทำงานอะไร</span></th>
                             <th class="font-bold sticky top-0 bg-gray-100 z-10 border-b border-black">備註 (支援泰文自動翻譯)<br><span class="text-[9px] text-gray-500 font-normal">หมายเหตุ (แปลอัตโนมัติ)</span></th>
@@ -200,8 +257,29 @@
         </div>
     </div>
 
-    <script>
-        document.getElementById('gen-time').innerText = new Date().toLocaleString();
+    <script type="module">
+        // 引入 Firebase SDK
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-analytics.js";
+        import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        // 您的 Firebase 設定檔資料
+        const firebaseConfig = {
+            apiKey: "AIzaSyBhhPn0op2elZp9ijOnDraf6Es3_o8MmAg",
+            authDomain: "test-bd103.firebaseapp.com",
+            projectId: "test-bd103",
+            storageBucket: "test-bd103.firebasestorage.app",
+            messagingSenderId: "498575467399",
+            appId: "1:498575467399:web:9387cc403e2d585dbf6922",
+            measurementId: "G-BV4E6MEFC3"
+        };
+
+        // 初始化 Firebase
+        const app = initializeApp(firebaseConfig);
+        const analytics = getAnalytics(app);
+        const db = getFirestore(app); // 初始化 Firestore 資料庫
+
+        // 以下完整保留原有代碼的所有全域變數與宣告
         let currentSessionId = Date.now();
         let confirmCallback = null;
         const empMap = { "13031": "阿凱Krai", "13056": "娜萌Mon" };
@@ -265,6 +343,7 @@
             const empFilter = document.getElementById('filter-emp').value;
             const startDate = document.getElementById('filter-start-date').value;
             const endDate = document.getElementById('filter-end-date').value;
+            
             const rows = document.querySelectorAll('#ot-tbody tr');
             let total = 0;
 
@@ -276,7 +355,9 @@
                 const hoursVal = parseFloat(row.querySelector('.total-hours').value || 0);
                 let show = true;
 
-                if (empFilter !== 'ALL' && empId !== empFilter) show = false;
+                if (empFilter !== 'ALL' && empId !== empFilter) {
+                    show = false;
+                }
 
                 if (rawDateStr) {
                     if (startDate && rawDateStr < startDate) show = false;
@@ -287,7 +368,9 @@
 
                 if (show) {
                     row.style.display = '';
-                    if (empId && hoursVal > 0) total += hoursVal;
+                    if (empId && hoursVal > 0) {
+                        total += hoursVal;
+                    }
                 } else {
                     row.style.display = 'none';
                 }
@@ -325,7 +408,6 @@
             }
         }
 
-        // 新增空白列
         function addNewRow() {
             const tbody = document.getElementById('ot-tbody');
             const timeOps = generateTimeOptions();
@@ -345,13 +427,17 @@
             const container = document.getElementById('table-container');
             if (container) {
                 setTimeout(() => {
-                    container.scrollTo({ top: container.scrollHeight, behavior: 'smooth' });
+                    container.scrollTo({
+                        top: container.scrollHeight,
+                        behavior: 'smooth'
+                    });
                 }, 50);
             }
+
             autoSyncRecords();
         }
 
-        // 同步並保存至 Firebase 雲端與本地端 LocalStorage
+        // 核心修改處：本地儲存完畢後，同步推送至 Firebase 雲端資料庫
         function autoSyncRecords() {
             const rows = document.querySelectorAll('#ot-tbody tr');
             const storageKey = 'ot_permanent_database';
@@ -360,7 +446,7 @@
             rows.forEach((row, index) => {
                 const id = row.querySelector('.emp-id').value;
                 const dayInput = row.querySelector('.ot-day');
-                const rawDateVal = dayInput.value;
+                const rawDateVal = dayInput.value; 
                 const dayVal = dayInput.getAttribute('data-display') || rawDateVal || "";
                 const startTime = row.querySelector('.start-time').value;
                 const endTime = row.querySelector('.end-time').value;
@@ -386,26 +472,30 @@
             });
 
             localStorage.setItem(storageKey, JSON.stringify(history));
-            
-            // 同步上傳至 Firebase 雲端資料庫
-            if (typeof window.saveToFirebase === 'function') {
-                window.saveToFirebase(history);
-            }
-
             applyFilters();
             checkLastRowFilled();
+
+            // 背景自動同步到 Firebase Firestore (路徑: overtime_database/main_records)
+            const lastUpdatedTime = new Date().toLocaleString();
+            setDoc(doc(db, "overtime_database", "main_records"), {
+                history: history,
+                lastUpdated: lastUpdatedTime
+            }).then(() => {
+                const genTimeSpan = document.getElementById('gen-time');
+                if (genTimeSpan) genTimeSpan.innerText = lastUpdatedTime;
+            }).catch(e => console.error("Firebase 同步失敗:", e));
         }
 
-        // 從 LocalStorage 或 Firebase 載入表單資料並渲染
         function loadSavedSession() {
             const storageKey = 'ot_permanent_database';
             const history = JSON.parse(localStorage.getItem(storageKey) || '[]');
+            if (history.length === 0) return;
 
             const tbody = document.getElementById('ot-tbody');
             tbody.innerHTML = "";
 
             const timeOps = generateTimeOptions();
-            const rowCount = Math.max(10, history.length);
+            const rowCount = Math.max(10, history.length); 
 
             for (let i = 0; i < rowCount; i++) {
                 const tr = document.createElement('tr');
@@ -426,7 +516,7 @@
                     const empSelect = tr.querySelector('.emp-id');
                     empSelect.value = savedData.empId;
                     tr.querySelector('.emp-name').value = empMap[savedData.empId] || "";
-
+                    
                     const dayTypeSelect = tr.querySelector('.day-type-select');
                     if (savedData.empId === "13056") {
                         dayTypeSelect.classList.remove('hidden');
@@ -439,6 +529,7 @@
                         dayInput.setAttribute('data-display', savedData.dayVal);
                         dayInput.style.color = "black";
                     }
+
                     tr.querySelector('.start-time').value = savedData.timeRange.split(' - ')[0] || "";
                     tr.querySelector('.end-time').value = savedData.timeRange.split(' - ')[1] || "";
                     tr.querySelector('.total-hours').value = savedData.hours;
@@ -446,6 +537,7 @@
                     tr.querySelector('.remarks').value = savedData.remarks || "";
                 }
             }
+
             applyFilters();
             checkLastRowFilled();
         }
@@ -453,18 +545,17 @@
         function confirmClearForm() {
             openConfirmModal(
                 '確定要清空表單？',
-                '此操作將清空目前畫面上的所有輸入內容與雲端備份 (ล้างข้อมูลหน้าหลัก)',
+                '此操作將清空目前畫面上的所有輸入內容 (ล้างข้อมูลหน้าหลัก)',
                 function() {
                     currentSessionId = Date.now();
                     localStorage.removeItem('ot_permanent_database');
-                    
-                    // 同步清除 Firebase 雲端狀態
-                    if (typeof window.saveToFirebase === 'function') {
-                        window.saveToFirebase([]);
-                    }
-                    
                     initTable();
                     resetFilters();
+                    // 同步清空雲端資料
+                    setDoc(doc(db, "overtime_database", "main_records"), {
+                        history: [],
+                        lastUpdated: new Date().toLocaleString()
+                    });
                     showToast('表單已重設');
                 }
             );
@@ -497,12 +588,8 @@
             const empId = selectElement.value;
             row.querySelector('.emp-name').value = empMap[empId] || "";
             const dayTypeSelect = row.querySelector('.day-type-select');
-            if (empId === "13056") {
-                dayTypeSelect.classList.remove('hidden');
-            } else {
-                dayTypeSelect.classList.add('hidden');
-                dayTypeSelect.value = "平日";
-            }
+            if (empId === "13056") dayTypeSelect.classList.remove('hidden');
+            else { dayTypeSelect.classList.add('hidden'); dayTypeSelect.value = "平日"; }
             calculateRowHours(row.querySelector('.start-time'));
             autoSyncRecords();
         }
@@ -514,7 +601,6 @@
             const endStr = row.querySelector('.end-time').value;
             const totalInput = row.querySelector('.total-hours');
             const dayType = row.querySelector('.day-type-select').value;
-
             if (startStr && endStr) {
                 const toMin = (t) => {
                     const [h, m] = t.split(':').map(Number);
@@ -524,30 +610,164 @@
                 let endMin = toMin(endStr);
                 if (endMin <= startMin) endMin += 1440;
                 let totalMin = endMin - startMin;
-
                 let breaks = (empId === "13056") ?
                     (dayType === "平日" ? [{start: 720, end: 780}, {start: 900, end: 930}] : [{start: 450, end: 480}, {start: 720, end: 780}, {start: 1020, end: 1050}]) :
                     [{start: 720, end: 780}, {start: 1020, end: 1050}];
-
                 let deductionMin = 0;
                 breaks.forEach(b => {
                     const overlapStart = Math.max(startMin, b.start);
                     const overlapEnd = Math.min(endMin, b.end);
                     if (overlapEnd > overlapStart) deductionMin += (overlapEnd - overlapStart);
-
+                    
                     const overlapStartNext = Math.max(startMin, b.start + 1440);
                     const overlapEndNext = Math.min(endMin, b.end + 1440);
                     if (overlapEndNext > overlapStartNext) deductionMin += (overlapEndNext - overlapStartNext);
                 });
-
                 totalInput.value = ((totalMin - deductionMin) / 60).toFixed(1);
             }
             autoSyncRecords();
         }
 
+        async function exportToImage() {
+            const element = document.getElementById('ot-form');
+            const tableContainer = document.getElementById('table-container');
+            
+            if (tableContainer) {
+                tableContainer.classList.remove('max-h-[660px]', 'overflow-y-auto');
+            }
+
+            const rows = document.querySelectorAll('#ot-tbody tr');
+            rows.forEach(row => {
+                const dayInput = row.querySelector('.ot-day');
+                const select = row.querySelector('.day-type-select');
+                const overlay = row.querySelector('.export-text-overlay');
+                if (!select.classList.contains('hidden')) {
+                    overlay.innerText = select.options[select.selectedIndex].text;
+                    overlay.style.display = 'block';
+                    select.style.visibility = 'hidden';
+                }
+                if (dayInput.value) {
+                    const disp = dayInput.getAttribute('data-display');
+                    const textNode = document.createElement('div');
+                    textNode.className = 'temp-date-text';
+                    textNode.innerText = disp;
+                    textNode.style.position = 'absolute';
+                    textNode.style.top = '10px'; textNode.style.width = '100%';
+                    textNode.style.fontSize = '13px'; textNode.style.zIndex = '10';
+                    dayInput.parentNode.appendChild(textNode);
+                    dayInput.style.visibility = 'hidden';
+                }
+            });
+            const canvas = await html2canvas(element, { scale: 2, useCORS: true, backgroundColor: "#ffffff" });
+            if (tableContainer) {
+                tableContainer.classList.add('max-h-[660px]', 'overflow-y-auto');
+            }
+
+            rows.forEach(row => {
+                const dayInput = row.querySelector('.ot-day');
+                const select = row.querySelector('.day-type-select');
+                const overlay = row.querySelector('.export-text-overlay');
+                const tempText = row.querySelector('.temp-date-text');
+                overlay.style.display = 'none';
+                select.style.visibility = 'visible';
+                if (tempText) tempText.remove();
+                dayInput.style.visibility = 'visible';
+            });
+            const link = document.createElement('a');
+            link.download = `加班單_${new Date().toLocaleDateString()}.png`;
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+            showToast('圖片已匯出');
+        }
+
+        function exportToExcel() {
+            const rows = document.querySelectorAll('#ot-tbody tr');
+            const dataRows = [];
+            rows.forEach(row => {
+                const id = row.querySelector('.emp-id').value;
+                if (id) {
+                    const dayInput = row.querySelector('.ot-day');
+                    const dayVal = dayInput.getAttribute('data-display') || dayInput.value;
+                    const dayType = row.querySelector('.day-type-select').value;
+                    dataRows.push([
+                        id, row.querySelector('.emp-name').value, id === "13056" ? `${dayVal} (${dayType})` : dayVal,
+                        row.querySelector('.start-time').value, row.querySelector('.end-time').value,
+                        parseFloat(row.querySelector('.total-hours').value || 0), 
+                        row.querySelector('.job-desc').value,
+                        row.querySelector('.remarks').value
+                    ]);
+                }
+            });
+            const tableData = [["大量科技股份有限公司"], ["加班申請單"], ["", "", "", "", "", "", "單位：管理部"], ["工號", "姓名", "月/日", "開始", "結束", "時數", "內容", "備註"], ...dataRows];
+            const worksheet = XLSX.utils.aoa_to_sheet(tableData);
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, "Overtime");
+            XLSX.writeFile(workbook, `加班單_完整_${new Date().toLocaleDateString()}.xlsx`);
+            showToast('完整 Excel 已匯出');
+        }
+
+        function exportFilteredToExcel() {
+            const rows = document.querySelectorAll('#ot-tbody tr');
+            const dataRows = [];
+            let totalSum = 0;
+
+            rows.forEach(row => {
+                if (row.style.display !== 'none') {
+                    const id = row.querySelector('.emp-id').value;
+                    if (id) {
+                        const dayInput = row.querySelector('.ot-day');
+                        const dayVal = dayInput.getAttribute('data-display') || dayInput.value;
+                        const dayType = row.querySelector('.day-type-select').value;
+                        const hours = parseFloat(row.querySelector('.total-hours').value || 0);
+                        
+                        totalSum += hours;
+                        dataRows.push([
+                            id, 
+                            row.querySelector('.emp-name').value, 
+                            id === "13056" ? `${dayVal} (${dayType})` : dayVal,
+                            row.querySelector('.start-time').value, 
+                            row.querySelector('.end-time').value,
+                            hours, 
+                            row.querySelector('.job-desc').value,
+                            row.querySelector('.remarks').value
+                        ]);
+                    }
+                }
+            });
+            if (dataRows.length === 0) {
+                showToast('目前無篩選資料可供匯出');
+                return;
+            }
+
+            const tableData = [
+                ["大量科技股份有限公司 - 加班篩選結果"],
+                ["篩選期間/員工加班彙整表"],
+                ["", "", "", "", "", "", "單位：管理部"],
+                ["工號", "姓名", "月/日", "開始", "結束", "時數", "內容", "備註"],
+                ...dataRows,
+                ["總計 (Total)", "", "", "", "", totalSum, "", ""]
+            ];
+            const worksheet = XLSX.utils.aoa_to_sheet(tableData);
+
+            const range = XLSX.utils.decode_range(worksheet['!ref']);
+            for (let R = range.s.r; R <= range.e.r; ++R) {
+                const cell_ref = XLSX.utils.encode_cell({c: 5, r: R});
+                const cell = worksheet[cell_ref];
+                if (cell && cell.v !== undefined && R >= 4 && !isNaN(parseFloat(cell.v))) {
+                    cell.t = 'n';
+                    cell.v = parseFloat(cell.v);
+                }
+            }
+
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, "Filtered_OT");
+            XLSX.writeFile(workbook, `加班單_篩選結果_${new Date().toLocaleDateString()}.xlsx`);
+            showToast('篩選結果 Excel 已匯出');
+        }
+
         function initTable() {
             const tbody = document.getElementById('ot-tbody');
-            tbody.innerHTML = "";
+            tbody.innerHTML = ""; 
             const timeOps = generateTimeOptions();
             for (let i = 0; i < 10; i++) {
                 const tr = document.createElement('tr');
@@ -563,6 +783,7 @@
                 `;
                 tbody.appendChild(tr);
             }
+            
             const addBtnContainer = document.getElementById('add-row-container');
             if (addBtnContainer) {
                 addBtnContainer.classList.add('hidden');
@@ -571,205 +792,44 @@
             applyFilters();
         }
 
-        // 圖片導出
-        function exportToImage() {
-            const btnArea = document.querySelector('.no-print-area');
-            const filterArea = document.querySelector('.bg-blue-50').parentElement;
-            
-            const overlayTexts = document.querySelectorAll('.export-text-overlay');
-            const typeSelects = document.querySelectorAll('.day-type-select');
-            
-            typeSelects.forEach((sel, idx) => {
-                if(!sel.classList.contains('hidden')) {
-                    overlayTexts[idx].innerText = sel.options[sel.selectedIndex].text;
-                    overlayTexts[idx].style.display = 'block';
-                    sel.style.display = 'none';
-                }
-            });
-
-            const target = document.getElementById('ot-form');
-            const originalMaxHeight = document.getElementById('table-container').style.maxHeight;
-            document.getElementById('table-container').style.maxHeight = 'none';
-
-            html2canvas(target, { scale: 2, useCORS: true }).then(canvas => {
-                const link = document.createElement('a');
-                link.download = `加班申請單_${new Date().toLocaleDateString().replace(/\//g, '-')}.png`;
-                link.href = canvas.toDataURL('image/png');
-                link.click();
-
-                document.getElementById('table-container').style.maxHeight = originalMaxHeight;
-                typeSelects.forEach((sel, idx) => {
-                    sel.style.display = '';
-                    overlayTexts[idx].style.display = 'none';
-                });
-                showToast('圖片匯出成功！');
-            });
-        }
-
-        // 匯出 Excel
-        function exportExcel(filteredOnly = false) {
-            const rows = document.querySelectorAll('#ot-tbody tr');
-            let data = [[
-                "工號 (Emp ID)", "姓名 (Name)", "月/日 (Date)", "平日/假日", 
-                "開始時間 (Start)", "結束時間 (End)", "時數 (Hours)", "工作內容 (Job)", "備註 (Remarks)"
-            ]];
-
-            rows.forEach(row => {
-                if (filteredOnly && row.style.display === 'none') return;
-                
-                const empId = row.querySelector('.emp-id').value;
-                if (!empId) return;
-
-                const name = row.querySelector('.emp-name').value;
-                const dayInput = row.querySelector('.ot-day');
-                const dayVal = dayInput.getAttribute('data-display') || dayInput.value || "";
-                const type = row.querySelector('.day-type-select').value;
-                const start = row.querySelector('.start-time').value;
-                const end = row.querySelector('.end-time').value;
-                const hours = row.querySelector('.total-hours').value;
-                const job = row.querySelector('.job-desc').value;
-                const rem = row.querySelector('.remarks').value;
-
-                data.push([empId, name, dayVal, type, start, end, parseFloat(hours || 0), job, rem]);
-            });
-
-            const ws = XLSX.utils.aoa_to_sheet(data);
-            const wb = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(wb, ws, "加班紀錄");
-            XLSX.writeFile(wb, `加班明細表_${filteredOnly?'篩選結果':'全部'}_${new Date().toLocaleDateString().replace(/\//g, '-')}.xlsx`);
-            showToast('Excel 匯出成功！');
-        }
-
-        function exportToExcel() { exportExcel(false); }
-        function exportFilteredToExcel() { exportExcel(true); }
-
-        // 匯入 Excel 
-        function importExcel(input) {
-            if (!input.files || input.files.length === 0) return;
-            const file = input.files[0];
-            const reader = new FileReader();
-
-            reader.onload = function(e) {
-                const data = new Uint8Array(e.target.result);
-                const workbook = XLSX.read(data, { type: 'array' });
-                const firstSheetName = workbook.SheetNames[0];
-                const worksheet = workbook.Sheets[firstSheetName];
-                const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1 });
-
-                if (jsonData.length <= 1) {
-                    showToast('Excel 檔案中沒有有效數據');
-                    return;
-                }
-
-                const tbody = document.getElementById('ot-tbody');
-                tbody.innerHTML = "";
-                const timeOps = generateTimeOptions();
-                
-                const importedRecords = [];
-                for (let i = 1; i < jsonData.length; i++) {
-                    const rowData = jsonData[i];
-                    if (!rowData || rowData.length === 0 || !rowData[0]) continue;
-                    
-                    const empId = String(rowData[0]).trim();
-                    if (!empMap[empId]) continue; 
-
-                    let dateVal = rowData[2] ? String(rowData[2]).trim() : "";
-                    let rawDateVal = "";
-                    let dataDisplay = "";
-
-                    if (dateVal) {
-                        if (dateVal.includes('/')) {
-                            dataDisplay = dateVal;
-                            const parts = dateVal.split('/');
-                            if (parts.length === 3) {
-                                rawDateVal = `${parts[0]}-${parts[1].padStart(2,'0')}-${parts[2].padStart(2,'0')}`;
-                            }
-                        } else if (dateVal.includes('-')) {
-                            rawDateVal = dateVal;
-                            const parts = dateVal.split('-');
-                            if (parts.length === 3) {
-                                dataDisplay = `${parts[0]}/${parts[1]}/${parts[2]}`;
-                            }
-                        } else {
-                            rawDateVal = dateVal;
-                            dataDisplay = dateVal;
-                        }
-                    }
-
-                    importedRecords.push({
-                        empId: empId,
-                        name: empMap[empId],
-                        dateVal: rawDateVal,
-                        dataDisplay: dataDisplay,
-                        type: rowData[3] ? String(rowData[3]).trim() : "平日",
-                        start: rowData[4] ? String(rowData[4]).trim() : "",
-                        end: rowData[5] ? String(rowData[5]).trim() : "",
-                        hours: rowData[6] ? String(rowData[6]).trim() : "0.0",
-                        job: rowData[7] ? String(rowData[7]).trim() : "",
-                        rem: rowData[8] ? String(rowData[8]).trim() : ""
-                    });
-                }
-
-                const finalCount = Math.max(10, importedRecords.length);
-                for (let i = 0; i < finalCount; i++) {
-                    const tr = document.createElement('tr');
-                    tr.innerHTML = `
-                        <td><select class="emp-id" onchange="handleRowEmpChange(this)"><option value="">選擇</option>${Object.keys(empMap).map(id => `<option value="${id}">${id}</option>`).join('')}</select></td>
-                        <td class="bg-gray-50"><input type="text" class="emp-name" readonly placeholder="-"></td>
-                        <td class="px-1 relative"><div class="day-container flex flex-col items-center justify-center h-full gap-0"><input type="date" class="ot-day h-7" onchange="handleDateChange(this)"><div class="w-full day-type-wrapper"><select class="day-type-select type-select hidden" onchange="calculateRowHours(this)"><option value="平日">平日วันธรรมดา</option><option value="假日">假日วันหยุด</option></select><div class="export-text-overlay"></div></div></div></td>
-                        <td class="w-24"><select class="start-time font-mono" onchange="calculateRowHours(this)"><option value="">開始</option>${timeOps}</select></td>
-                        <td class="w-24"><select class="end-time font-mono" onchange="calculateRowHours(this)"><option value="">結束</option>${timeOps}</select></td>
-                        <td class="bg-blue-50"><input type="number" class="total-hours font-bold text-blue-700" readonly></td>
-                        <td><select class="job-desc" onchange="autoSyncRecords()"><option value="">選擇</option>${jobOptions.map(opt => `<option value="${opt}">${opt}</option>`).join('')}</select></td>
-                        <td><input type="text" class="remarks" onblur="handleTranslation(this)" placeholder="泰文自動翻譯"></td>
-                    `;
-                    tbody.appendChild(tr);
-
-                    const rowObj = importedRecords[i];
-                    if (rowObj) {
-                        tr.querySelector('.emp-id').value = rowObj.empId;
-                        tr.querySelector('.emp-name').value = rowObj.name;
-                        
-                        const dayTypeSelect = tr.querySelector('.day-type-select');
-                        if (rowObj.empId === "13056") {
-                            dayTypeSelect.classList.remove('hidden');
-                        }
-                        
-                        if (rowObj.dateVal) {
-                            const otDay = tr.querySelector('.ot-day');
-                            otDay.value = rowObj.dateVal;
-                            if (rowObj.dataDisplay) {
-                                otDay.setAttribute('data-display', rowObj.dataDisplay);
-                                otDay.style.color = "black";
-                            }
-                        }
-                        if (rowObj.type) tr.querySelector('.day-type-select').value = rowObj.type;
-                        if (rowObj.start) tr.querySelector('.start-time').value = rowObj.start;
-                        if (rowObj.end) tr.querySelector('.end-time').value = rowObj.end;
-                        if (rowObj.hours) tr.querySelector('.total-hours').value = rowObj.hours;
-                        if (rowObj.job) tr.querySelector('.job-desc').value = rowObj.job;
-                        if (rowObj.rem) tr.querySelector('.remarks').value = rowObj.rem;
-                    }
-                }
-
-                input.value = ""; 
-                autoSyncRecords();
-                showToast('Excel 資料匯入成功！');
-            };
-
-            reader.readAsArrayBuffer(file);
-        }
-
-        // 頁面初使化載入
+        // 核心載入邏輯修正：先用本地 LocalStorage 加速開啟，隨後從 Firebase 雲端獲取最新同步資料覆蓋
         window.onload = async function() {
-            // 優先嘗試從 Firebase 讀取雲端狀態，讀取完成後會自動執行 window.loadSavedSession()
-            if (typeof window.loadFormFromFirebase === 'function') {
-                await window.loadFormFromFirebase();
-            } else {
-                initTable();
-                loadSavedSession();
+            document.getElementById('gen-time').innerText = new Date().toLocaleString();
+            initTable();
+            loadSavedSession(); 
+
+            try {
+                // 從 Firebase 的 overtime_database/main_records 文件中讀取
+                const docSnap = await getDoc(doc(db, "overtime_database", "main_records"));
+                if (docSnap.exists()) {
+                    const cloudData = docSnap.data();
+                    if (cloudData && cloudData.history) {
+                        // 更新本地緩存並重新渲染，確保兩端一致
+                        localStorage.setItem('ot_permanent_database', JSON.stringify(cloudData.history));
+                        loadSavedSession();
+                        if (cloudData.lastUpdated) {
+                            document.getElementById('gen-time').innerText = cloudData.lastUpdated;
+                        }
+                    }
+                }
+            } catch (e) {
+                console.error("Firebase 讀取雲端資料失敗:", e);
             }
         };
+
+        // 重要關鍵：將所有被 HTML inline 事件(onclick/onchange等) 呼叫的函式掛載至 window 全域物件中
+        window.exportToImage = exportToImage;
+        window.exportToExcel = exportToExcel;
+        window.exportFilteredToExcel = exportFilteredToExcel;
+        window.confirmClearForm = confirmClearForm;
+        window.applyFilters = applyFilters;
+        window.resetFilters = resetFilters;
+        window.addNewRow = addNewRow;
+        window.handleRowEmpChange = handleRowEmpChange;
+        window.handleDateChange = handleDateChange;
+        window.calculateRowHours = calculateRowHours;
+        window.handleTranslation = handleTranslation;
+        window.closeConfirmModal = closeConfirmModal;
     </script>
 </body>
 </html>
