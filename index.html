@@ -292,7 +292,13 @@
 
         async function fetchFromGas(pw) {
             try {
-                const resp = await fetch(`${GAS_URL}?action=load&gatePin=${encodeURIComponent(pw)}`);
+                // 改用 POST，密碼與 action 都放在請求內容裡，不會出現在網址上，
+                // 也不可能被人直接在瀏覽器網址列打開而產生含資料的快照連結
+                const resp = await fetch(GAS_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({ gatePin: pw, action: 'load' })
+                });
                 return await resp.json();
             } catch (e) {
                 return { status: 'error', message: '連線失敗，請檢查網路連線。' };
