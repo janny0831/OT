@@ -146,6 +146,15 @@
 </head>
 <body class="p-4">
 
+    <div id="gate-overlay" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.75); z-index:4000; justify-content:center; align-items:center;">
+        <div class="bg-white p-8 rounded-xl shadow-2xl w-full max-w-sm text-center">
+            <h3 class="text-lg font-bold mb-4 text-gray-800">請輸入進入密碼</h3>
+            <input type="password" id="gate-pw-input" class="filter-input" style="width:100%; height:44px; font-size:16px;" placeholder="密碼">
+            <p id="gate-error" class="text-red-600 text-sm mt-2 mb-1 hidden"></p>
+            <button id="gate-submit-btn" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-lg shadow-md transition mt-4 active:scale-95">進入</button>
+        </div>
+    </div>
+
     <div id="confirm-modal">
         <div class="bg-white p-6 rounded-xl shadow-2xl w-full max-sm text-center">
             <div class="mb-4 text-red-500">
@@ -262,27 +271,142 @@
         </div>
     </div>
 
-    <script type="module">
-        // 引入 Firebase SDK
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-        import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-analytics.js";
-        import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
-        
-        // Firebase 設定檔資料
-        const firebaseConfig = {
-            apiKey: "AIzaSyBhhPn0op2elZp9ijOnDraf6Es3_o8MmAg",
-            authDomain: "test-bd103.firebaseapp.com",
-            projectId: "test-bd103",
-            storageBucket: "test-bd103.firebasestorage.app",
-            messagingSenderId: "498575467399",
-            appId: "1:498575467399:web:9387cc403e2d585dbf6922",
-            measurementId: "G-BV4E6MEFC3"
-        };
-        
-        // 初始化 Firebase
-        const app = initializeApp(firebaseConfig);
-        const analytics = getAnalytics(app);
-        const db = getFirestore(app);
+    <script>
+        // 後端改為 Google Apps Script + Google 試算表（已不使用 Firebase）
+        const GAS_URL = 'https://script.google.com/macros/s/AKfycbzvUD0gG-VtFhFqFjuCRvFQuln_RVIzii_ULw7uzKl81mj6Our3gAw0S334JoyhyHA/exec';
+        const GATE_TOKEN_KEY = 'otGateToken';
+
+        function getGateToken() { return localStorage.getItem(GATE_TOKEN_KEY) || ''; }
+        function setGateToken(pw) { localStorage.setItem(GATE_TOKEN_KEY, pw); }
+        function clearGateToken() { localStorage.removeItem(GATE_TOKEN_KEY); }
+
+        function showGateOverlay(msg) {
+            document.getElementById('gate-overlay').style.display = 'flex';
+            const errEl = document.getElementById('gate-error');
+            if (msg) { errEl.innerText = msg; errEl.classList.remove('hidden'); }
+            else { errEl.classList.add('hidden'); }
+        }
+        function hideGateOverlay() {
+            document.getElementById('gate-overlay').style.display = 'none';
+        }
+
+        async function fetchFromGas(pw) {
+            try {
+                const resp = await fetch(`${GAS_URL}?action=load&gatePin=${encodeURIComponent(pw)}`);
+                return await resp.json();
+            } catch (e) {
+                return { status: 'error', message: '連線失敗，請檢查網路連線。' };
+            }
+        }
+
+        function gasRecordToLocal(rec, idx) {
+            let dayVal = rec.date || '';
+            let dayType = '平日';
+            let rawDate = '';
+            const m = String(dayVal).match(/^(\d{4})\/(\d{2})\/(\d{2})\s*(?:\((平日|假日)\))?$/);
+            if (m) {
+                rawDate = `${m[1]}-${m[2]}-${m[3]}`;
+                dayVal = `${m[1]}/${m[2]}/${m[3]}`;
+                if (m[4]) dayType = m[4];
+            }
+            return {
+                recordId: `GAS-${idx}`,
+                saveDate: new Date().toLocaleDateString(),
+                empId: rec.empId,
+                dayVal: dayVal,
+                rawDate: rawDate,
+                dayType: dayType,
+                timeRange: `${rec.startTime || ''} - ${rec.endTime || ''}`,
+                hours: rec.hours,
+                job: rec.job,
+                remarks: rec.remarks
+            };
+        }
+
+        function applyCloudHistory(history) {
+            const localHistory = (history || []).map(gasRecordToLocal);
+            localStorage.setItem('ot_permanent_database', JSON.stringify(localHistory));
+            loadSavedSession();
+            const genTimeSpan = document.getElementById('gen-time');
+            if (genTimeSpan) genTimeSpan.innerText = new Date().toLocaleString();
+        }
+
+        async function submitGatePassword() {
+            const input = document.getElementById('gate-pw-input');
+            const pw = (input.value || '').trim();
+            if (!pw) return;
+            const submitBtn = document.getElementById('gate-submit-btn');
+            submitBtn.disabled = true;
+            const json = await fetchFromGas(pw);
+            submitBtn.disabled = false;
+            if (json.status === 'ok') {
+                setGateToken(pw);
+                hideGateOverlay();
+                applyCloudHistory(json.history);
+            } else if (json.locked) {
+                showGateOverlay('登入失敗次數過多，請稍後再試。');
+            } else {
+                showGateOverlay('密碼錯誤，請再試一次。');
+            }
+        }
+
+        async function initGateAndLoad() {
+            const token = getGateToken();
+            if (!token) {
+                showGateOverlay();
+                return;
+            }
+            const json = await fetchFromGas(token);
+            if (json.status === 'ok') {
+                applyCloudHistory(json.history);
+            } else {
+                clearGateToken();
+                showGateOverlay(json.message || '請先輸入進入密碼。');
+            }
+        }
+
+        function localToGasRecord(h) {
+            let dateStr = h.dayVal || h.rawDate || '';
+            if (h.empId === '13056' && dateStr) {
+                dateStr = `${dateStr} (${h.dayType || '平日'})`;
+            }
+            const parts = (h.timeRange || ' - ').split(' - ');
+            return {
+                empId: h.empId,
+                empName: empMap[h.empId] || '',
+                date: dateStr,
+                startTime: parts[0] || '',
+                endTime: parts[1] || '',
+                hours: h.hours,
+                job: h.job,
+                remarks: h.remarks
+            };
+        }
+
+        async function syncToGas(history) {
+            const token = getGateToken();
+            if (!token) return; // 尚未通過密碼驗證，不寫入雲端
+            try {
+                const records = history.map(localToGasRecord);
+                const resp = await fetch(GAS_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({ gatePin: token, records: records })
+                });
+                const json = await resp.json();
+                if (json.status === 'success') {
+                    const genTimeSpan = document.getElementById('gen-time');
+                    if (genTimeSpan) genTimeSpan.innerText = new Date().toLocaleString();
+                } else if (json.needGate) {
+                    clearGateToken();
+                    showGateOverlay(json.message || '請先輸入進入密碼。');
+                } else {
+                    console.error('GAS 同步失敗:', json.message);
+                }
+            } catch (e) {
+                console.error('GAS 同步失敗:', e);
+            }
+        }
 
         let currentSessionId = Date.now();
         let confirmCallback = null;
@@ -449,7 +573,7 @@
             autoSyncRecords();
         }
 
-        // 同步並保存至 LocalStorage 與 Firebase 雲端
+        // 同步並保存至 LocalStorage 與 Google 試算表雲端
         function autoSyncRecords() {
             const rows = document.querySelectorAll('#ot-tbody tr');
             const storageKey = 'ot_permanent_database';
@@ -486,16 +610,9 @@
             localStorage.setItem(storageKey, JSON.stringify(history));
             applyFilters();
             checkLastRowFilled();
-            
-            // 背景自動同步到 Firebase Firestore
-            const lastUpdatedTime = new Date().toLocaleString();
-            setDoc(doc(db, "overtime_database", "main_records"), {
-                history: history,
-                lastUpdated: lastUpdatedTime
-            }).then(() => {
-                const genTimeSpan = document.getElementById('gen-time');
-                if (genTimeSpan) genTimeSpan.innerText = lastUpdatedTime;
-            }).catch(e => console.error("Firebase 同步失敗:", e));
+
+            // 背景自動同步到 Google 試算表（透過 GAS 後端）
+            syncToGas(history);
         }
 
         // 從 LocalStorage 載入表單資料並渲染出來
@@ -565,11 +682,8 @@
                     localStorage.removeItem('ot_permanent_database');
                     initTable();
                     resetFilters();
-                    // 同步清空雲端資料
-                    setDoc(doc(db, "overtime_database", "main_records"), {
-                        history: [],
-                        lastUpdated: new Date().toLocaleString()
-                    });
+                    // 同步清空雲端資料（Google 試算表）
+                    syncToGas([]);
                     showToast('表單已重設');
                 }
             );
@@ -936,24 +1050,14 @@
         window.onload = async function() {
             document.getElementById('gen-time').innerText = new Date().toLocaleString();
             initTable();
-            loadSavedSession(); 
+            await initGateAndLoad();
 
-            try {
-                // 從 Firebase 讀取
-                const docSnap = await getDoc(doc(db, "overtime_database", "main_records"));
-                if (docSnap.exists()) {
-                    const cloudData = docSnap.data();
-                    if (cloudData && cloudData.history) {
-                        localStorage.setItem('ot_permanent_database', JSON.stringify(cloudData.history));
-                        loadSavedSession();
-                        if (cloudData.lastUpdated) {
-                            document.getElementById('gen-time').innerText = cloudData.lastUpdated;
-                        }
-                    }
-                }
-            } catch (e) {
-                console.error("Firebase 讀取雲端資料失敗:", e);
-            }
+            const gateInput = document.getElementById('gate-pw-input');
+            const gateBtn = document.getElementById('gate-submit-btn');
+            gateBtn.addEventListener('click', submitGatePassword);
+            gateInput.addEventListener('keydown', function (ev) {
+                if (ev.key === 'Enter') submitGatePassword();
+            });
         };
 
         // 將所有被 HTML 呼叫的函式掛載至 window (因 module 封裝限制)
