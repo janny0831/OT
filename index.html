@@ -146,6 +146,8 @@
 </head>
 <body class="p-4">
 
+    <div id="loading-mask" style="display:flex; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(255,255,255,0.92); z-index:3900; justify-content:center; align-items:center; font-weight:bold; color:#374151;"><span id="loading-text">載入中… (กำลังโหลด)</span></div>
+
     <div id="gate-overlay" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.75); z-index:4000; justify-content:center; align-items:center;">
         <div class="bg-white p-8 rounded-xl shadow-2xl w-full max-w-sm text-center">
             <h3 class="text-lg font-bold mb-4 text-gray-800">請輸入進入密碼</h3>
@@ -191,6 +193,9 @@
             <button onclick="window.print()" class="bg-gray-600 hover:bg-gray-700 text-white px-5 py-2.5 rounded-lg shadow transition flex items-center gap-2 text-sm font-bold active:scale-95">
                 列印 (Print)
             </button>
+            <button id="restore-unsaved-btn" onclick="restoreUnsaved()" style="display:none" class="bg-amber-500 hover:bg-amber-600 text-white px-4 py-2.5 rounded-lg shadow transition text-sm font-bold active:scale-95">還原未同步內容</button>
+            <button onclick="logoutThisDevice()" class="bg-gray-500 hover:bg-gray-600 text-white px-4 py-2.5 rounded-lg shadow transition text-sm font-bold active:scale-95">登出 (ออกจากระบบ)</button>
+            <button onclick="logoutAllDevices()" class="bg-gray-700 hover:bg-gray-800 text-white px-4 py-2.5 rounded-lg shadow transition text-sm font-bold active:scale-95">登出所有裝置</button>
             <button onclick="confirmClearForm()" class="bg-red-600 hover:bg-red-700 text-white px-5 py-2.5 rounded-lg shadow transition flex items-center gap-2 ml-auto text-sm font-bold active:scale-95">
                 一鍵清空目前表單 (ล้างข้อมูลหน้าหลัก)
             </button>
@@ -274,11 +279,78 @@
     <script>
         // 後端改為 Google Apps Script + Google 試算表（已不使用 Firebase）
         const GAS_URL = 'https://script.google.com/macros/s/AKfycbzvUD0gG-VtFhFqFjuCRvFQuln_RVIzii_ULw7uzKl81mj6Our3gAw0S334JoyhyHA/exec';
-        const GATE_TOKEN_KEY = 'otGateToken';
+        const GATE_TOKEN_KEY = 'otDeviceToken';
+        const DEVICE_ID_KEY = 'otDeviceId';
 
-        function getGateToken() { return localStorage.getItem(GATE_TOKEN_KEY) || ''; }
-        function setGateToken(pw) { localStorage.setItem(GATE_TOKEN_KEY, pw); }
-        function clearGateToken() { localStorage.removeItem(GATE_TOKEN_KEY); }
+        // 清掉舊版留在瀏覽器裡的明文密碼
+        try { localStorage.removeItem('otGateToken'); } catch (e) {}
+
+        let dirtyUnsynced = false;
+        try { dirtyUnsynced = localStorage.getItem('ot_dirty') === '1'; } catch (e) {}
+        function setDirty(v) { dirtyUnsynced = v; try { if (v) localStorage.setItem('ot_dirty', '1'); else localStorage.removeItem('ot_dirty'); } catch (e) {} }
+        function recKey(h) { return JSON.stringify([h.empId, h.rawDate || h.dayVal, h.dayType || '', h.timeRange, String(h.hours), h.job || '', h.remarks || '']); }
+        function mergeHistories(base, extra) {
+            // 只去掉「整列完全相同」的重複;內容不同的列一律保留(寧可多一列讓人工刪除,也不要吃掉資料)
+            const cnt = {}; const out = [];
+            (base || []).forEach(h => { const k = recKey(h); cnt[k] = (cnt[k] || 0) + 1; out.push(h); });
+            const used = {};
+            (extra || []).forEach(h => { const k = recKey(h); used[k] = (used[k] || 0) + 1; if (used[k] > (cnt[k] || 0)) out.push(h); });
+            return out;
+        }
+        function readJson(k) { try { return JSON.parse(localStorage.getItem(k) || '[]') || []; } catch (e) { return []; } }
+        function hideLoadingMask() { const m = document.getElementById('loading-mask'); if (m) m.style.display = 'none'; }
+        // 把尚未同步的本機內容另存起來,避免被雲端資料覆蓋後遺失
+        function stashUnsaved() {
+            try {
+                if (dirtyUnsynced) {
+                    const cur = readJson('ot_permanent_database');
+                    if (cur.length) {
+                        const merged = mergeHistories(readJson('ot_unsaved_backup'), cur);
+                        localStorage.setItem('ot_unsaved_backup', JSON.stringify(merged));
+                        showToast('您尚未同步的內容已另存在本機,可按「還原未同步內容」找回');
+                    }
+                }
+            } catch (e) {}
+            setDirty(false);
+            refreshRestoreBtn();
+        }
+        function refreshRestoreBtn() {
+            const b = document.getElementById('restore-unsaved-btn');
+            if (!b) return;
+            let has = false;
+            try { has = !!localStorage.getItem('ot_unsaved_backup'); } catch (e) {}
+            b.style.display = has ? '' : 'none';
+        }
+        function restoreUnsaved() {
+            try {
+                const bk = readJson('ot_unsaved_backup');
+                if (!bk.length) { localStorage.removeItem('ot_unsaved_backup'); refreshRestoreBtn(); return; }
+                if (!confirm('要把先前未同步的 ' + bk.length + ' 筆內容「合併」回目前表單嗎?\n(只會補上目前沒有的資料,不會覆蓋雲端已有的內容;若別台已刪除的列也在其中,可能會重新出現,請再檢查)')) return;
+                const merged = mergeHistories(readJson('ot_permanent_database'), bk);
+                localStorage.setItem('ot_permanent_database', JSON.stringify(merged));
+                localStorage.removeItem('ot_unsaved_backup');
+                loadSavedSession();
+                autoSyncRecords();
+                refreshRestoreBtn();
+                showToast('已合併還原,並會同步到雲端');
+            } catch (e) {}
+        }
+
+        function getDeviceId() {
+            let id = '';
+            try { id = localStorage.getItem(DEVICE_ID_KEY) || ''; } catch (e) {}
+            if (!/^[A-Za-z0-9-]{8,64}$/.test(id)) {
+                id = (window.crypto && crypto.randomUUID) ? crypto.randomUUID()
+                    : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
+                        const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16);
+                    });
+                try { localStorage.setItem(DEVICE_ID_KEY, id); } catch (e) {}
+            }
+            return id;
+        }
+        function getGateToken() { try { return localStorage.getItem(GATE_TOKEN_KEY) || ''; } catch (e) { return ''; } }
+        function setGateToken(t) { try { localStorage.setItem(GATE_TOKEN_KEY, t); } catch (e) {} }
+        function clearGateToken() { try { localStorage.removeItem(GATE_TOKEN_KEY); } catch (e) {} }
 
         function showGateOverlay(msg) {
             document.getElementById('gate-overlay').style.display = 'flex';
@@ -290,18 +362,22 @@
             document.getElementById('gate-overlay').style.display = 'none';
         }
 
-        async function fetchFromGas(pw) {
+        // 全部走 POST,密碼/權杖都放在請求內容裡,不會出現在網址上
+        async function callGas(payload) {
             try {
-                // 改用 POST，密碼與 action 都放在請求內容裡，不會出現在網址上，
-                // 也不可能被人直接在瀏覽器網址列打開而產生含資料的快照連結
-                const resp = await fetch(GAS_URL, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify({ gatePin: pw, action: 'load' })
-                });
-                return await resp.json();
+                const ctrl = new AbortController();
+                const timer = setTimeout(function () { ctrl.abort(); }, 30000);
+                try {
+                    const resp = await fetch(GAS_URL, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify(Object.assign({ deviceId: getDeviceId() }, payload)),
+                        signal: ctrl.signal
+                    });
+                    return await resp.json();
+                } finally { clearTimeout(timer); }
             } catch (e) {
-                return { status: 'error', message: '連線失敗，請檢查網路連線。' };
+                return { status: 'error', busy: true, message: '連線失敗,請檢查網路連線。' };
             }
         }
 
@@ -329,7 +405,13 @@
             };
         }
 
-        function applyCloudHistory(history) {
+        let cloudVersion = null;   // 目前載入的雲端資料版本;未載入完成前不允許寫入
+        function applyCloudHistory(history, version) {
+            if (version !== undefined) cloudVersion = String(version);
+            stashUnsaved();
+            resetSyncQueue();
+            initTable();
+            hideLoadingMask();
             const localHistory = (history || []).map(gasRecordToLocal);
             localStorage.setItem('ot_permanent_database', JSON.stringify(localHistory));
             loadSavedSession();
@@ -342,33 +424,71 @@
             const pw = (input.value || '').trim();
             if (!pw) return;
             const submitBtn = document.getElementById('gate-submit-btn');
+            if (submitBtn.disabled) return;
             submitBtn.disabled = true;
-            const json = await fetchFromGas(pw);
+            const json = await callGas({ action: 'login', gatePin: pw });
             submitBtn.disabled = false;
-            if (json.status === 'ok') {
-                setGateToken(pw);
+            input.value = '';
+            if (json.status === 'ok' && json.token) {
+                setGateToken(json.token);
                 hideGateOverlay();
-                applyCloudHistory(json.history);
+                applyCloudHistory(json.history, json.version);
             } else if (json.locked) {
-                showGateOverlay('登入失敗次數過多，請稍後再試。');
+                showGateOverlay('錯誤次數過多,請 10 分鐘後再試。');
+            } else if (json.busy) {
+                showGateOverlay(json.message || '系統忙碌中,請稍後再試。');
             } else {
-                showGateOverlay('密碼錯誤，請再試一次。');
+                showGateOverlay('密碼錯誤,請再試一次。');
             }
         }
 
+        let initRetries = 0;
         async function initGateAndLoad() {
             const token = getGateToken();
             if (!token) {
+                hideLoadingMask();
                 showGateOverlay();
                 return;
             }
-            const json = await fetchFromGas(token);
+            const json = await callGas({ action: 'load', token: token });
             if (json.status === 'ok') {
-                applyCloudHistory(json.history);
+                applyCloudHistory(json.history, json.version);
+            } else if (json.busy) {
+                // 只是暫時忙碌,不要清掉權杖;稍後自動重試一次
+                initRetries++;
+                if (initRetries >= 3) {
+                    hideLoadingMask();
+                    showToast('目前無法連線雲端,畫面為本機暫存內容,連線恢復後請重新整理');
+                } else {
+                    const lt = document.getElementById('loading-text');
+                    if (lt) lt.innerText = (json.message || '系統忙碌中') + ' 重試中…';
+                }
+                setTimeout(initGateAndLoad, 5000);
             } else {
+                resetSyncQueue();
+                stashUnsaved();
                 clearGateToken();
-                showGateOverlay(json.message || '請先輸入進入密碼。');
+                try { localStorage.removeItem('ot_permanent_database'); } catch (e) {}
+                cloudVersion = null;
+                hideLoadingMask();
+                showGateOverlay('請先輸入進入密碼。');
             }
+        }
+
+        async function logoutThisDevice() {
+            if (dirtyUnsynced && !confirm('還有內容尚未同步到雲端,登出後會另存在這台電腦。確定登出嗎?')) return;
+            stashUnsaved();
+            const t = getGateToken();
+            if (t) { try { await callGas({ action: 'logout', token: t }); } catch (e) {} }
+            clearGateToken();
+            try { localStorage.removeItem('ot_permanent_database'); } catch (e) {}
+            location.reload();
+        }
+        async function logoutAllDevices() {
+            if (!confirm('確定要登出所有裝置嗎?所有人都需要重新輸入密碼。')) return;
+            const token = getGateToken();
+            if (token) await callGas({ action: 'logoutAll', token: token });
+            await logoutThisDevice();
         }
 
         function localToGasRecord(h) {
@@ -385,32 +505,96 @@
                 endTime: parts[1] || '',
                 hours: h.hours,
                 job: h.job,
-                remarks: h.remarks
+                remarks: String(h.remarks || '').replace(/\s*\(正在翻譯中\.\.\.\)\s*$/, '')
             };
         }
 
-        async function syncToGas(history) {
+        function setSyncBadge(ok) {
+            let b = document.getElementById('sync-badge');
+            if (!b) {
+                b = document.createElement('div');
+                b.id = 'sync-badge';
+                b.className = 'no-print-area';
+                b.style.cssText = 'position:fixed;top:8px;right:8px;z-index:3500;padding:4px 10px;border-radius:9999px;font-size:12px;font-weight:bold;color:#fff';
+                document.body.appendChild(b);
+            }
+            b.innerText = ok ? '已同步' : '尚未同步';
+            b.style.background = ok ? '#059669' : '#dc2626';
+        }
+        let syncTimer = null;
+        let pendingSync = null;
+        let retryJob = null;
+        let saving = false;
+        let saveSeq = 0;
+        function resetSyncQueue() {
+            pendingSync = null; retryJob = null;
+            if (syncTimer) clearTimeout(syncTimer);
+            syncTimer = null;
+        }
+        function syncToGas(history, confirmClear) {
+            // 連續輸入時合併成一次送出;存檔進行中只保留最新一份,結束後再送
+            pendingSync = { history: history, confirmClear: !!confirmClear, saveId: null, base: null, tries: 0 };
+            setDirty(true);
+            setSyncBadge(false);
+            if (syncTimer) clearTimeout(syncTimer);
+            syncTimer = setTimeout(doSyncToGas, 800);
+        }
+        window.addEventListener('beforeunload', function (ev) {
+            if (pendingSync || retryJob || syncTimer || saving) { ev.preventDefault(); ev.returnValue = ''; }
+        });
+        async function doSyncToGas() {
+            syncTimer = null;
+            if (saving) { syncTimer = setTimeout(doSyncToGas, 500); return; }
+            // 先把「回應遺失、尚未確認」的舊工作用原本的編號與版本重送,成功後才送較新的內容
+            let job = null;
+            if (retryJob) { job = retryJob; retryJob = null; }
+            else { job = pendingSync; pendingSync = null; }
+            if (!job) return;
             const token = getGateToken();
-            if (!token) return; // 尚未通過密碼驗證，不寫入雲端
+            if (!token || cloudVersion === null) { if (!retryJob && !pendingSync) pendingSync = job; return; }
+            if (!job.saveId) {
+                job.saveId = 'S' + Date.now() + '-' + (++saveSeq) + '-' + Math.random().toString(36).slice(2, 8);
+                job.base = cloudVersion;
+            }
+            saving = true;
             try {
-                const records = history.map(localToGasRecord);
-                const resp = await fetch(GAS_URL, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify({ gatePin: token, records: records })
-                });
-                const json = await resp.json();
+                const records = job.history.map(localToGasRecord);
+                const json = await callGas({ action: 'save', token: token, records: records, confirmClear: job.confirmClear, baseVersion: job.base, clientSaveId: job.saveId });
                 if (json.status === 'success') {
+                    cloudVersion = String(json.version);
+                    if (!pendingSync && !retryJob) { setDirty(false); setSyncBadge(true); }
                     const genTimeSpan = document.getElementById('gen-time');
                     if (genTimeSpan) genTimeSpan.innerText = new Date().toLocaleString();
                 } else if (json.needGate) {
+                    resetSyncQueue();
+                    stashUnsaved();
                     clearGateToken();
-                    showGateOverlay(json.message || '請先輸入進入密碼。');
+                    cloudVersion = null;
+                    showGateOverlay('請先輸入進入密碼。');
+                } else if (json.conflict) {
+                    resetSyncQueue();           // 排隊中的舊內容不可再送,否則會覆蓋別人的更新
+                    showToast(json.message);
+                    const again = await callGas({ action: 'load', token: token });
+                    if (again.status === 'ok') { applyCloudHistory(again.history, again.version); setSyncBadge(true); }
+                } else if (json.busy) {
+                    job.tries = (job.tries || 0) + 1;
+                    if (job.tries > 6) {
+                        showToast('雲端持續無法連線,內容已保留在這台電腦,請稍後重新整理');
+                    } else {
+                        retryJob = job;
+                        showToast('雲端忙碌中,尚未同步,稍後自動重試');
+                        if (syncTimer) clearTimeout(syncTimer);
+                        syncTimer = setTimeout(doSyncToGas, Math.min(30000, 4000 * Math.pow(2, job.tries - 1)));
+                    }
                 } else {
                     console.error('GAS 同步失敗:', json.message);
+                    showToast('雲端同步失敗:' + (json.message || '') + (String(json.message || '').indexOf('清空') >= 0 ? ' 若要清空全部資料,請按「一鍵清空」' : ''));
                 }
             } catch (e) {
                 console.error('GAS 同步失敗:', e);
+            } finally {
+                saving = false;
+                if ((pendingSync || retryJob) && !syncTimer) syncTimer = setTimeout(doSyncToGas, 300);
             }
         }
 
@@ -689,7 +873,7 @@
                     initTable();
                     resetFilters();
                     // 同步清空雲端資料（Google 試算表）
-                    syncToGas([]);
+                    syncToGas([], true);
                     showToast('表單已重設');
                 }
             );
@@ -697,6 +881,8 @@
 
         function handleDateChange(input) {
             if (!input.value) return;
+            const yr = parseInt(String(input.value).split('-')[0], 10);
+            if (!(yr >= 2020 && yr <= 2100)) { input.value = ''; showToast('日期年份不正確 (ปีไม่ถูกต้อง)'); return; }
             const dateObj = new Date(input.value);
             const yyyy = dateObj.getFullYear();
             const mm = (dateObj.getMonth() + 1).toString().padStart(2, '0');
@@ -1057,6 +1243,7 @@
             document.getElementById('gen-time').innerText = new Date().toLocaleString();
             initTable();
             await initGateAndLoad();
+            refreshRestoreBtn();
 
             const gateInput = document.getElementById('gate-pw-input');
             const gateBtn = document.getElementById('gate-submit-btn');
@@ -1071,6 +1258,9 @@
         window.exportToExcel = exportToExcel;
         window.exportFilteredToExcel = exportFilteredToExcel;
         window.confirmClearForm = confirmClearForm;
+        window.logoutThisDevice = logoutThisDevice;
+        window.logoutAllDevices = logoutAllDevices;
+        window.restoreUnsaved = restoreUnsaved;
         window.applyFilters = applyFilters;
         window.resetFilters = resetFilters;
         window.addNewRow = addNewRow;
