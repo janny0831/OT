@@ -232,7 +232,7 @@
         <div id="ot-form" class="form-container shadow-xl rounded-lg">
             <div class="text-center mb-4">
                 <h2 class="text-2xl font-bold text-gray-800">大量科技股份有限公司</h2>
-                <h1 class="text-xl font-bold text-gray-700">加班申請單 (แบบ傳專ฟอร์มขอทำงานล่วงเวลา)</h1>
+                <h1 class="text-xl font-bold text-gray-700">加班申請單 (แบบฟอร์มขอทำงานล่วงเวลา)</h1>
             </div>
             <div class="flex justify-end mb-4 px-2">
                 <span class="font-bold text-gray-800 underline text-sm">單位：管理部 (Unit: HR Department)</span>
@@ -322,6 +322,7 @@
             b.style.display = has ? '' : 'none';
         }
         function restoreUnsaved() {
+            if (cloudVersion === null) { showToast('雲端尚未連線,暫時不能還原(備份已保留)'); return; }
             try {
                 const bk = readJson('ot_unsaved_backup');
                 if (!bk.length) { localStorage.removeItem('ot_unsaved_backup'); refreshRestoreBtn(); return; }
@@ -406,7 +407,28 @@
         }
 
         let cloudVersion = null;   // 目前載入的雲端資料版本;未載入完成前不允許寫入
+        let formLocked = false;
+        // 雲端連不上時:顯示本機暫存內容並鎖住表單,避免空白表格或新輸入蓋掉未同步的資料
+        function setFormLocked(on) {
+            formLocked = on;
+            document.querySelectorAll('#ot-tbody select, #ot-tbody input').forEach(function (el) { el.disabled = on; });
+            document.querySelectorAll('button[onclick*="confirmClearForm"], button[onclick*="addNewRow"], button[onclick*="import-excel-file"]').forEach(function (b) {
+                b.disabled = on; b.style.opacity = on ? '0.4' : ''; b.style.cursor = on ? 'not-allowed' : '';
+            });
+            let bn = document.getElementById('lock-banner');
+            if (on) {
+                if (!bn) {
+                    bn = document.createElement('div');
+                    bn.id = 'lock-banner';
+                    bn.className = 'no-print-area';
+                    bn.style.cssText = 'position:fixed;top:40px;left:50%;transform:translateX(-50%);z-index:3500;padding:6px 16px;border-radius:9999px;font-size:13px;font-weight:bold;color:#fff;background:#b91c1c;max-width:90%;text-align:center';
+                    document.body.appendChild(bn);
+                }
+                bn.innerText = '目前無法連線雲端,畫面為本機暫存內容(唯讀),連線恢復後會自動載入最新資料';
+            } else if (bn) { bn.remove(); }
+        }
         function applyCloudHistory(history, version) {
+            setFormLocked(false);
             if (version !== undefined) cloudVersion = String(version);
             stashUnsaved();
             resetSyncQueue();
@@ -453,12 +475,16 @@
             const json = await callGas({ action: 'load', token: token });
             if (json.status === 'ok') {
                 applyCloudHistory(json.history, json.version);
-            } else if (json.busy) {
-                // 只是暫時忙碌,不要清掉權杖;稍後自動重試一次
+            } else if (json.busy || !json.needGate) {
+                // 只有後端明確回覆「需要重新輸入密碼」才清掉權杖;忙碌或其他暫時性錯誤一律保留權杖,稍後自動重試
                 initRetries++;
                 if (initRetries >= 3) {
                     hideLoadingMask();
-                    showToast('目前無法連線雲端,畫面為本機暫存內容,連線恢復後請重新整理');
+                    if (!formLocked) {
+                        loadSavedSession();      // 顯示本機暫存的內容
+                        setFormLocked(true);     // 並鎖住,不能輸入
+                        showToast('目前無法連線雲端,畫面為本機暫存內容(唯讀),連線恢復後會自動載入');
+                    }
                 } else {
                     const lt = document.getElementById('loading-text');
                     if (lt) lt.innerText = (json.message || '系統忙碌中') + ' 重試中…';
@@ -470,6 +496,8 @@
                 clearGateToken();
                 try { localStorage.removeItem('ot_permanent_database'); } catch (e) {}
                 cloudVersion = null;
+                setFormLocked(false);   // 先解除離線鎖定
+                initTable();            // 清空表格,不讓舊資料留在密碼框後面
                 hideLoadingMask();
                 showGateOverlay('請先輸入進入密碼。');
             }
@@ -487,7 +515,12 @@
         async function logoutAllDevices() {
             if (!confirm('確定要登出所有裝置嗎?所有人都需要重新輸入密碼。')) return;
             const token = getGateToken();
-            if (token) await callGas({ action: 'logoutAll', token: token });
+            if (!token) { showToast('目前尚未登入,無法登出所有裝置'); return; }
+            const json = await callGas({ action: 'logoutAll', token: token });
+            if (!(json && json.status === 'ok')) {
+                showToast('登出所有裝置失敗:' + ((json && json.message) || '請稍後再試') + '(其他裝置仍在登入中)');
+                return;
+            }
             await logoutThisDevice();
         }
 
@@ -570,6 +603,8 @@
                     stashUnsaved();
                     clearGateToken();
                     cloudVersion = null;
+                    setFormLocked(false);   // 先解除離線鎖定
+                    initTable();            // 清空表格,不讓舊資料留在密碼框後面
                     showGateOverlay('請先輸入進入密碼。');
                 } else if (json.conflict) {
                     resetSyncQueue();           // 排隊中的舊內容不可再送,否則會覆蓋別人的更新
@@ -765,6 +800,7 @@
 
         // 同步並保存至 LocalStorage 與 Google 試算表雲端
         function autoSyncRecords() {
+            if (cloudVersion === null) return;   // 雲端資料尚未載入成功:不可用目前畫面覆蓋本機暫存或雲端
             const rows = document.querySelectorAll('#ot-tbody tr');
             const storageKey = 'ot_permanent_database';
             let history = [];
@@ -864,6 +900,7 @@
 
         // 清空表單
         function confirmClearForm() {
+            if (cloudVersion === null) { showToast('雲端尚未連線,暫時不能清空'); return; }
             openConfirmModal(
                 '確定要清空表單？',
                 '此操作將清空目前畫面上的所有輸入內容 (ล้างข้อมูลหน้าหลัก)',
@@ -1100,6 +1137,8 @@
         function importExcel(input) {
             const file = input.files[0];
             if (!file) return;
+            if (cloudVersion === null) { showToast('雲端尚未連線,暫時不能匯入'); input.value = ''; return; }
+            if (!confirm('匯入 Excel 會「取代」目前表單的全部資料,並同步覆蓋雲端。\n確定要匯入嗎?')) { input.value = ''; return; }
             const reader = new FileReader();
             reader.onload = function(e) {
                 try {
@@ -1240,6 +1279,7 @@
         }
 
         window.onload = async function() {
+            try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}   // 請瀏覽器盡量保留已記住的登入
             document.getElementById('gen-time').innerText = new Date().toLocaleString();
             initTable();
             await initGateAndLoad();
